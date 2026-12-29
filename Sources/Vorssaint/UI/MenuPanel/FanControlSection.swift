@@ -996,8 +996,8 @@ struct FanControlCardContent: View {
                              helpTitle: help, help: FeatureStrings.panelHelp(L10n.shared.language).sensor, dimmed: true)
     }
 
-    /// The status line above already names the running mode and level, so the
-    /// grid carries target, temperatures and per-fan speeds only.
+    /// The gauge already shows a single fan's speed. Individual readings
+    /// matter when the gauge averages several fans.
     private var metaItems: [PanelMetaItem] {
         let dash = "\u{2014}"
         let explained = FeatureStrings.panelHelp(L10n.shared.language)
@@ -1007,7 +1007,9 @@ struct FanControlCardContent: View {
             temperatureItem(label: strings.hudCPU, help: strings.hottestCPU, source: .hottestCPU),
             temperatureItem(label: strings.hudGPU, help: strings.hottestGPU, source: .hottestGPU)
         ]
-        for (index, reading) in fanReadings.prefix(3).enumerated() {
+        let readings = fanReadings
+        guard readings.count > 1 else { return items }
+        for (index, reading) in readings.prefix(3).enumerated() {
             items.append(PanelMetaItem(icon: "fanblades",
                                        label: String(format: strings.fanNameFormat, index + 1),
                                        value: rpmText(reading.rpm),
