@@ -663,6 +663,57 @@ private struct GaugeReadout: Equatable {
     }
 }
 
+// MARK: - Motion
+
+/// The needle's running spring, kept so that a new target can pick up its
+/// place and speed. Values are fractions of the sweep, times in seconds.
+private struct GaugeSpring {
+    let from: Double
+    let to: Double
+    let speed: Double
+    let start: CFTimeInterval
+    /// Core Animation's own numbers, so the formula below matches it.
+    private let timing: CASpringAnimation
+
+    init(from: Double, to: Double, speed: Double, start: CFTimeInterval, duration: Double, bounce: Double) {
+        // Core Animation takes the speed relative to the distance, so a needle
+        // that is moving needs some: this much is under a thirtieth of a degree.
+        let least = 1e-4
+        self.from = speed != 0 && abs(to - from) < least ? to - (speed < 0 ? -least : least) : from
+        self.to = to
+        self.speed = speed
+        self.start = start
+        timing = CASpringAnimation(perceptualDuration: duration, bounce: bounce)
+        if self.from != to { timing.initialVelocity = speed / (to - self.from) }
+        timing.duration = timing.settlingDuration
+    }
+
+    func state(at time: CFTimeInterval) -> (value: Double, speed: Double) {
+        let t = max(0, time - start)
+        guard t < timing.duration else { return (to, 0) }
+        let offset = from - to
+        let decay = timing.damping / (2 * timing.mass)
+        let stiffness = timing.stiffness / timing.mass
+        let push = speed + decay * offset
+        let pull = decay * speed + stiffness * offset
+        let turn = max(0, stiffness - decay * decay).squareRoot()
+        // Without bounce the sine over its rate becomes plain time.
+        let swing = turn < 1e-3 ? t : sin(turn * t) / turn
+        let fade = exp(-decay * t), sway = cos(turn * t)
+        return (to + fade * (offset * sway + push * swing), fade * (speed * sway - pull * swing))
+    }
+
+    func animation(_ keyPath: String, on layer: CALayer, _ place: (Double) -> Any) -> CASpringAnimation {
+        let animation = timing.copy() as! CASpringAnimation
+        animation.keyPath = keyPath
+        animation.fromValue = place(from)
+        animation.toValue = place(to)
+        // On the clock `state(at:)` reads, not on the later commit.
+        animation.beginTime = layer.convertTime(start, from: nil)
+        return animation
+    }
+}
+
 // MARK: - Layers
 
 /// The dial as Core Animation layers. A new value moves two things, the
@@ -698,6 +749,7 @@ private final class GaugeDialView: NSView {
     private var state: State?
     private var readout: GaugeReadout?
     private var artKey: GaugeArt.Key?
+    private var sweep: GaugeSpring?
 
     init() {
         super.init(frame: Self.bounds)
@@ -744,7 +796,7 @@ private final class GaugeDialView: NSView {
         if let state { show(state, animated: false) }
     }
 
-    func show(_ new: State, animated: Bool) {
+    func show(_ new: State, animated: Bool, tracking: Bool = false) {
         let old = state
         state = new
         let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
@@ -780,7 +832,7 @@ private final class GaugeDialView: NSView {
         fade(light, visible: new.progress > 0, animates)
         fade(hotSpot, visible: new.isOn, animates)
         fade(hotCore, visible: new.isOn, animates)
-        move(to: new.progress, from: old?.progress, animates)
+        move(to: new.progress, from: old?.progress, animates, tracking: tracking)
 
         let text = GaugeReadout(text: new.readout, unit: new.unit, ink: new.readoutInk,
                                 glow: blooms ? new.tint.copy(alpha: 0.75) : nil, pale: new.pale, scale: scale)
@@ -811,34 +863,28 @@ private final class GaugeDialView: NSView {
         -(135 + 270 * progress) * .pi / 180
     }
 
-    private func move(to progress: Double, from old: Double?, _ animated: Bool) {
+    /// A new target takes over the needle's place and speed, so a drag across
+    /// several stops is one motion. While `tracking` the pointer, the spring is
+    /// tighter and has no bounce.
+    private func move(to progress: Double, from old: Double?, _ animated: Bool, tracking: Bool) {
         guard progress != old else { return }
-        // Where the needle is now, read back from the mask: a layer's rotation
-        // reads back wrapped to half a turn.
-        var current = old ?? progress
-        if animated, let shown = ramp.presentation()?.locations, shown.count == 5 {
-            current = ((1 - shown[2].doubleValue) * 360 - Self.lead) / 270
-        }
         ramp.locations = Self.locations(progress)
         for layer in [needle, needleShadow] {
             layer.setValue(Self.rotation(progress), forKeyPath: "transform.rotation.z")
         }
         guard animated else {
-            ramp.removeAnimation(forKey: "sweep")
-            [needle, needleShadow].forEach { $0.removeAnimation(forKey: "sweep") }
+            sweep = nil
+            [ramp, needle, needleShadow].forEach { $0.removeAnimation(forKey: "sweep") }
             return
         }
-        func spring(_ keyPath: String, _ from: Any, _ to: Any) -> CASpringAnimation {
-            let spring = CASpringAnimation(perceptualDuration: 0.3, bounce: 0.12)
-            spring.keyPath = keyPath
-            spring.fromValue = from
-            spring.toValue = to
-            spring.duration = spring.settlingDuration
-            return spring
-        }
-        ramp.add(spring("locations", Self.locations(current), Self.locations(progress)), forKey: "sweep")
+        let now = CACurrentMediaTime()
+        let current = sweep?.state(at: now) ?? (value: old ?? progress, speed: 0)
+        let spring = GaugeSpring(from: current.value, to: progress, speed: current.speed, start: now,
+                                 duration: tracking ? 0.15 : 0.3, bounce: tracking ? 0 : 0.12)
+        sweep = spring
+        ramp.add(spring.animation("locations", on: ramp, Self.locations), forKey: "sweep")
         for layer in [needle, needleShadow] {
-            layer.add(spring("transform.rotation.z", Self.rotation(current), Self.rotation(progress)), forKey: "sweep")
+            layer.add(spring.animation("transform.rotation.z", on: layer, Self.rotation), forKey: "sweep")
         }
     }
 }
@@ -853,6 +899,7 @@ private struct GaugeDial: NSViewRepresentable {
     let unit: String?
     let marks: [HeroGauge.Mark]
     let scale: (start: String, end: String)?
+    let isTracking: Bool
 
     func makeNSView(context: Context) -> GaugeDialView { GaugeDialView() }
 
@@ -870,7 +917,7 @@ private struct GaugeDial: NSViewRepresentable {
                                       readoutInk: resolved(readoutTint ?? HUDInk.primary),
                                       readout: readout, unit: unit.flatMap { $0.isEmpty ? nil : $0 }, marks: marks,
                                       start: scale?.start, end: scale?.end, pale: pale),
-                  animated: !context.environment.accessibilityReduceMotion)
+                  animated: !context.environment.accessibilityReduceMotion, tracking: isTracking)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: GaugeDialView, context: Context) -> CGSize? {
@@ -939,6 +986,9 @@ struct HeroGauge: View {
     @State private var dragged = false
     /// The last reported fraction, so the drag cannot wrap across the gap.
     @State private var dragFraction: Double?
+    /// True from a drag's first move until its release, which already moves
+    /// the needle as any other change does.
+    @State private var isTracking = false
 
     init(value: Double?,
          isOn: Bool,
@@ -1035,10 +1085,12 @@ struct HeroGauge: View {
                 let fraction = Self.sweepFraction(dx: dx, dy: dy, previous: dragFraction)
                 dragged = true
                 dragFraction = fraction
+                isTracking = true
                 drag.changed(fraction)
             }
             .onEnded { _ in
                 dragFraction = nil
+                isTracking = false
                 guard let drag, dragged else { return }
                 drag.ended()
                 // A release inside the dial also reaches the button, which
@@ -1070,7 +1122,8 @@ struct HeroGauge: View {
                   readout: readout,
                   unit: unit,
                   marks: marks ?? Self.evenMarks(majors: max(1, majorTicks)),
-                  scale: scale)
+                  scale: scale,
+                  isTracking: isTracking)
             .frame(width: GaugeMetrics.full, height: GaugeMetrics.full)
             .allowsHitTesting(false)
             .overlay {
