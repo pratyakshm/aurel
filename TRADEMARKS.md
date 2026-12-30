@@ -14,3 +14,11 @@ could imply endorsement or official status.
 
 Do not present a modified build as Vorssaint or as an official release unless
 you have explicit permission from the project maintainer.
+
+## This fork
+
+Aurel is an unofficial fork and is not affiliated with or endorsed by the
+Vorssaint project. The notice above is kept from upstream. Aurel uses its own
+name, icon, bundle identifier (`app.aurel.Aurel`) and signing identity, and does
+not use Vorssaint's update feed. "Vorssaint" appears here only in copyright
+notices, history and attribution.

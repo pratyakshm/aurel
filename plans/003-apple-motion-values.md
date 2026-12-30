@@ -10,14 +10,14 @@
 
 Swipe motion uses hand-picked springs that do not match repo tokens or Apple values. Current code:
 
-At `Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift:23-25`:
+At `Sources/Aurel/UI/Notch/NotchSectionSwipe.swift:23-25`:
 ```swift
 static func spring() -> Animation {
     .spring(response: 0.38, dampingFraction: 0.82)
 }
 ```
 
-At `Sources/Vorssaint/UI/Notch/NotchView.swift:353`:
+At `Sources/Aurel/UI/Notch/NotchView.swift:353`:
 ```swift
 withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
 ```
@@ -36,11 +36,11 @@ Bounce stays in the 0.1–0.3 range. Total settle stays under 300ms of visible t
 
 ## Repo conventions to follow
 
-- SwiftUI springs with duration and bounce in Notch UI. Exemplar at `Sources/Vorssaint/UI/Notch/NotchQuickAccessView.swift:22`:
+- SwiftUI springs with duration and bounce in Notch UI. Exemplar at `Sources/Aurel/UI/Notch/NotchQuickAccessView.swift:22`:
 ```swift
 let animation: Animation? = animated && visible ? .spring(duration: spring.duration, bounce: spring.bounce) : nil
 ```
-- Small UI fades use `easeOut` under 200ms. Exemplar at `Sources/Vorssaint/UI/Notch/NotchScrollEdgeFade.swift:46`:
+- Small UI fades use `easeOut` under 200ms. Exemplar at `Sources/Aurel/UI/Notch/NotchScrollEdgeFade.swift:46`:
 ```swift
 .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: beyondStart)
 ```
@@ -48,9 +48,9 @@ let animation: Animation? = animated && visible ? .spring(duration: spring.durat
 
 ## Steps
 
-1. In `Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift:17-25`, replace `spring()` with the Apple config or delete it and inline `.spring(duration: 0.5, bounce: 0.2)` at call sites.
-2. In `Sources/Vorssaint/UI/Notch/NotchView.swift`, replace both `.spring(response:dampingFraction:)` calls with `.spring(duration: 0.5, bounce: 0.2)`.
-3. Confirm `expanded` at `Sources/Vorssaint/UI/Notch/NotchView.swift:392-394` animates only `offset` and `opacity`. No width, height, or padding animation.
+1. In `Sources/Aurel/UI/Notch/NotchSectionSwipe.swift:17-25`, replace `spring()` with the Apple config or delete it and inline `.spring(duration: 0.5, bounce: 0.2)` at call sites.
+2. In `Sources/Aurel/UI/Notch/NotchView.swift`, replace both `.spring(response:dampingFraction:)` calls with `.spring(duration: 0.5, bounce: 0.2)`.
+3. Confirm `expanded` at `Sources/Aurel/UI/Notch/NotchView.swift:392-394` animates only `offset` and `opacity`. No width, height, or padding animation.
 4. Confirm every `withAnimation` in the swipe path branches on `reduceMotion` and sets offset to 0 with no animation when true.
 
 ## Boundaries

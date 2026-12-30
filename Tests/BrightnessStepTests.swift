@@ -57,7 +57,7 @@ enum BrightnessStepTests {
     }
 
     class Fixture {
-        static let log = Logger(subsystem: "vorssaint.tests", category: "brightness-step")
+        static let log = Logger(subsystem: "aurel.tests", category: "brightness-step")
         static func displayFingerprint(_ id: UInt32) -> String { "1:2:3" }
         static let levelTrustWindow: TimeInterval = 3
         let stateLock = NSLock()

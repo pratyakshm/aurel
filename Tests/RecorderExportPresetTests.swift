@@ -98,7 +98,7 @@ enum RecorderExportPresetTests {
                      "Fast gives each frame it keeps half as many bits again")
         // Only the export knows both rates, and the settings give the extra
         // bits only when it hands them the one the recording was captured at.
-        let exporter = ((try? String(contentsOfFile: "Sources/Vorssaint/Services/Recorder/RecorderExporter.swift",
+        let exporter = ((try? String(contentsOfFile: "Sources/Aurel/Services/Recorder/RecorderExporter.swift",
                                      encoding: .utf8)) ?? "").filter { !$0.isWhitespace }
         suite.expect(exporter.contains("frameRate:outputFrameRate,capturedFrameRate:frameRate,"
                                            + "quality:document.resolvedQuality"),
@@ -262,7 +262,7 @@ enum RecorderExportPresetTests {
             }
         }
         // The export format control lists every preset with what it trades.
-        let exportPickerPath = "Sources/Vorssaint/UI/Recorder/RecorderExportFormatControl.swift"
+        let exportPickerPath = "Sources/Aurel/UI/Recorder/RecorderExportFormatControl.swift"
         let exportPickerSource = (try? String(contentsOfFile: exportPickerPath, encoding: .utf8)) ?? ""
         let exportPickerListed = exportPickerSource.contains("ForEach(RecorderSupport.Quality.allCases, id: \\.rawValue) { quality in\n")
             && exportPickerSource.contains("Text(strings.qualityChoice(quality)).tag(quality.rawValue)")
@@ -270,7 +270,7 @@ enum RecorderExportPresetTests {
         // Catalog screenRecorder.quality lists every preset and sanitizes any
         // stored preset this version does not know to Balanced.
         let captureSettings = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Settings/Catalog/CatalogCaptureSoundDisplay+Capture.swift",
+            contentsOfFile: "Sources/Aurel/UI/Settings/Catalog/CatalogCaptureSoundDisplay+Capture.swift",
             encoding: .utf8)) ?? ""
         let qualitySetting = captureSettings
             .components(separatedBy: "Setting(\"screenRecorder.quality\"").dropFirst().first?

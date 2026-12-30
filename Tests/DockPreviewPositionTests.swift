@@ -530,7 +530,7 @@ enum DockPreviewPositionTests {
     }
 
     private static func appFilterChecks(_ suite: TestSuite) {
-        let domain = "com.vorssaint.tests.dockPreviewApps.\(UUID().uuidString)"
+        let domain = "app.aurel.tests.dockPreviewApps.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: domain) else {
             suite.expect(false, "Dock Preview app rules have isolated preferences")
             return

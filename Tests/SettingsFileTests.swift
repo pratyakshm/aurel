@@ -11,7 +11,7 @@ enum SettingsFileTests {
     static func run(_ suite: TestSuite) {
         let manager = FileManager.default
         let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        let domain = "vorss.tests.settings-file.\(UUID().uuidString)"
+        let domain = "aurel.tests.settings-file.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: domain) else {
             suite.expect(false, "can create settings file preferences fixture")
             return
@@ -22,7 +22,7 @@ enum SettingsFileTests {
         }
         let link = root.appendingPathComponent("settings.plist")
         let target = root.appendingPathComponent("repo/settings.plist")
-        func launch(_ arguments: [String] = ["Vorssaint"], bundle: String? = "fixture",
+        func launch(_ arguments: [String] = ["Aurel"], bundle: String? = "fixture",
                     running: Bool = false) -> Set<String> {
             Backup.applyConfigFileAtLaunch(arguments: arguments, bundleID: bundle, url: link,
                                           defaults: defaults, running: { _ in running })
@@ -122,7 +122,7 @@ enum SettingsFileTests {
             defaults.set("light", forKey: DefaultsKey.appearance)
             for flag in ["--export-settings", "--import-settings", "--selftest", "--uninstall",
                          SuperKeyMappingGuard.cleanupArgument, "--mouse-acceleration-cleanup"] {
-                suite.expect(launch(["Vorssaint", flag]).isEmpty, "\(flag) leaves the declarative file alone")
+                suite.expect(launch(["Aurel", flag]).isEmpty, "\(flag) leaves the declarative file alone")
             }
             suite.expect(launch(bundle: nil).isEmpty && launch(running: true).isEmpty
                          && defaults.string(forKey: DefaultsKey.appearance) == "light",
@@ -216,7 +216,7 @@ enum SettingsFileTests {
     }
 
     private static func exerciseMixerLevels(in root: URL, suite: TestSuite) throws {
-        let domain = "vorss.tests.settings-mixer.\(UUID().uuidString)"
+        let domain = "aurel.tests.settings-mixer.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: domain)!
         let registration = defaults.volatileDomain(forName: UserDefaults.registrationDomain)
         defer {
@@ -230,7 +230,7 @@ enum SettingsFileTests {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         func launch() {
             Defaults.register(in: defaults)
-            _ = Backup.applyConfigFileAtLaunch(arguments: ["Vorssaint"], bundleID: "fixture", url: file,
+            _ = Backup.applyConfigFileAtLaunch(arguments: ["Aurel"], bundleID: "fixture", url: file,
                                                defaults: defaults, running: { _ in false })
         }
         func gain(_ id: String) -> Double {

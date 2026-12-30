@@ -12,11 +12,11 @@ Recommended order: 002, then 001, then 003. Plan 002 removes inputs first. Plan 
 
 | # | Severity | Category | Location | Finding | Fix summary |
 |---|---|---|---|---|---|
-| 1 | HIGH | Interruptibility | `Sources/Vorssaint/UI/Notch/NotchView.swift:356` | Two chained `asyncAfter` calls with `sectionSwipeSettling` lock out input for 0.4 seconds | One spring, no timers, plan 001 |
-| 2 | HIGH | Cohesion | `Sources/Vorssaint/UI/Notch/NotchView.swift:571` | Three input paths for one action: scroll, swipe, drag | Keep scroll only, plan 002 |
-| 3 | MEDIUM | Easing | `Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift:23` | Two hand-picked springs with no token | Apple spring duration 0.5 bounce 0.2, plan 003 |
-| 4 | MEDIUM | Performance | `Sources/Vorssaint/UI/Notch/NotchView.swift:392` | Offset plus opacity is correct, but per-tick state updates re-evaluate the full body | Keep transform and opacity only, plan 001 |
-| 5 | LOW | Accessibility | `Sources/Vorssaint/UI/Notch/NotchView.swift:324` | Reduce Motion path exists and is correct | Keep and verify in each plan |
+| 1 | HIGH | Interruptibility | `Sources/Aurel/UI/Notch/NotchView.swift:356` | Two chained `asyncAfter` calls with `sectionSwipeSettling` lock out input for 0.4 seconds | One spring, no timers, plan 001 |
+| 2 | HIGH | Cohesion | `Sources/Aurel/UI/Notch/NotchView.swift:571` | Three input paths for one action: scroll, swipe, drag | Keep scroll only, plan 002 |
+| 3 | MEDIUM | Easing | `Sources/Aurel/UI/Notch/NotchSectionSwipe.swift:23` | Two hand-picked springs with no token | Apple spring duration 0.5 bounce 0.2, plan 003 |
+| 4 | MEDIUM | Performance | `Sources/Aurel/UI/Notch/NotchView.swift:392` | Offset plus opacity is correct, but per-tick state updates re-evaluate the full body | Keep transform and opacity only, plan 001 |
+| 5 | LOW | Accessibility | `Sources/Aurel/UI/Notch/NotchView.swift:324` | Reduce Motion path exists and is correct | Keep and verify in each plan |
 
 ## Missed opportunities
 

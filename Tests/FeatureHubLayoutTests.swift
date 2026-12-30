@@ -94,7 +94,7 @@ enum FeatureHubLayoutTests {
         suite.expect(textsSearch.contains(t.keysHint) && !textsSearch.contains(hub.restartButton),
                      "SettingsRoot footer switches to keyboard hints during search")
 
-        let rootSource = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Settings/Window/SettingsRoot.swift",
+        let rootSource = (try? String(contentsOfFile: "Sources/Aurel/UI/Settings/Window/SettingsRoot.swift",
                                       encoding: .utf8)) ?? ""
         suite.expect(rootSource.contains("if FeatureRuntime.shared.needsRestartToUnload {")
                      && rootSource.contains("FeatureRuntime.shared.relaunchApp()"),
@@ -104,7 +104,7 @@ enum FeatureHubLayoutTests {
     private static func checkSwitchLayout(_ suite: TestSuite) {
         // A tool stays the same value when it is switched, so a card that only
         // holds the model is not drawn again and shows its old switch.
-        let placeSource = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Settings/Window/PlacePage.swift",
+        let placeSource = (try? String(contentsOfFile: "Sources/Aurel/UI/Settings/Window/PlacePage.swift",
                                        encoding: .utf8)) ?? ""
         let toolCardSource = placeSource
             .components(separatedBy: "private struct ToolCard: View {").dropFirst().first?
@@ -114,7 +114,7 @@ enum FeatureHubLayoutTests {
 
         // The switch is a filled capsule without an outline. Its frame leaves a
         // point around it, so neither cap is ever clipped flat.
-        let controlsSource = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Settings/Window/SettingsControls.swift",
+        let controlsSource = (try? String(contentsOfFile: "Sources/Aurel/UI/Settings/Window/SettingsControls.swift",
                                           encoding: .utf8)) ?? ""
         let switchArtSource = controlsSource
             .components(separatedBy: "private struct SwitchArt: View {").dropFirst().first?

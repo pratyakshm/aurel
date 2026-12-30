@@ -51,7 +51,7 @@ enum BrightnessReconnectTests {
     }
 
     class Fixture {
-        static let log = Logger(subsystem: "vorssaint.tests", category: "brightness-reconnect")
+        static let log = Logger(subsystem: "aurel.tests", category: "brightness-reconnect")
         let stateLock = NSLock()
         let workQueue = Queue()
         var running = true

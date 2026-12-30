@@ -41,7 +41,7 @@ enum MenuPanelSectionGateContract {
 
     /// The panel's switch uninstalls a feature and leaves its own key saved.
     private static func checkSwitchedOffInPanel(_ suite: TestSuite) {
-        let name = "com.vorssaint.tests.panel-gates.\(UUID().uuidString)"
+        let name = "app.aurel.tests.panel-gates.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: name) else {
             suite.expect(false, "the panel gate preferences can be created")
             return
@@ -65,7 +65,7 @@ enum MenuPanelSectionGateContract {
 
         defaults.set(true, forKey: DefaultsKey.clipboardHistoryEnabled)
         defaults.set(true, forKey: DefaultsKey.soundOutputSwitcherEnabled)
-        let folder = "Sources/Vorssaint/UI/MenuPanel/"
+        let folder = "Sources/Aurel/UI/MenuPanel/"
         let panel = (try? String(contentsOfFile: folder + "MenuPanelView.swift", encoding: .utf8)) ?? ""
         let mixer = (try? String(contentsOfFile: folder + "MixerSection.swift", encoding: .utf8)) ?? ""
         suite.expect(AppFeature.clipboardHistory.staysInPanel(in: defaults)

@@ -9,8 +9,8 @@ extension MouseNavigationTapTransitionContract.MouseNavigationService {
     static func transitionChecks(_ suite: TestSuite) {
         typealias Contract = MouseNavigationTapTransitionContract
         let defaults = Contract.UserDefaults.standard
-        defaults.removePersistentDomain(forName: "vorss.tests.mouse-nav-transition")
-        defer { defaults.removePersistentDomain(forName: "vorss.tests.mouse-nav-transition") }
+        defaults.removePersistentDomain(forName: "aurel.tests.mouse-nav-transition")
+        defer { defaults.removePersistentDomain(forName: "aurel.tests.mouse-nav-transition") }
         defaults.set(true, forKey: DefaultsKey.mouseNavigationEnabled)
 
         var available = true

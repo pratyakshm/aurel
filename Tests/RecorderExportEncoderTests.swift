@@ -127,7 +127,7 @@ enum RecorderExportEncoderTests {
 
     private static func refusal(_ suite: TestSuite) {
         // True of a machine with an HEVC encoder and of one without.
-        let unknown: [CFString: Any] = ["VorssaintNoSuchEncoderProperty" as CFString: true]
+        let unknown: [CFString: Any] = ["AurelNoSuchEncoderProperty" as CFString: true]
         suite.expect(!RecorderWriter.hevcEncodes(width: 1280, height: 720, properties: unknown),
                      "an encoder that does not take a request is a refusal, not a file that fails on its first frame")
         suite.expect(!RecorderWriter.hevcEncodes(width: 1280, height: 720,

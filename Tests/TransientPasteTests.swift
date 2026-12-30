@@ -5,12 +5,12 @@ import AppKit
 import Carbon.HIToolbox
 import CoreGraphics
 
-private let historyBackgroundLane = GeneralPasteboardAccess(label: "VorssaintTests.History")
+private let historyBackgroundLane = GeneralPasteboardAccess(label: "AurelTests.History")
 
 /// Runs the production paste and restore sequence on a private pasteboard.
 /// Held modifiers and key delivery are simulated; no system keys are posted.
 enum TransientPasteTests {
-    static let pasteboard = NSPasteboard(name: NSPasteboard.Name("VorssaintTransientPasteTests-" + UUID().uuidString))
+    static let pasteboard = NSPasteboard(name: NSPasteboard.Name("AurelTransientPasteTests-" + UUID().uuidString))
 
     static var secureInput = false
     // Carbon cannot safely answer off main. A misplaced check must fail

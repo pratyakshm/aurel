@@ -142,7 +142,7 @@ enum ShelfFileResolutionTests {
 
     static func run(_ suite: TestSuite) {
         let fm = FileManager.default
-        let root = fm.temporaryDirectory.appendingPathComponent("vorss-shelf-resolution-\(UUID())")
+        let root = fm.temporaryDirectory.appendingPathComponent("aurel-shelf-resolution-\(UUID())")
         defer { try? fm.removeItem(at: root) }
         let resources = root.appendingPathComponent("Library.app/Contents/Resources", isDirectory: true)
         let inside = resources.appendingPathComponent("photo.jpeg")
@@ -259,7 +259,7 @@ enum ShelfFileResolutionTests {
 
         // MARK: Removable volume
 
-        let volumeRoot = "/Volumes/VorssaintMissingVolume-\(UUID().uuidString)"
+        let volumeRoot = "/Volumes/AurelMissingVolume-\(UUID().uuidString)"
         let volumePath = volumeRoot + "/photo.jpeg"
         let volumeCandidate = ShelfFileResolution.Candidate(
             id: UUID(), url: URL(fileURLWithPath: volumePath))

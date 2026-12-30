@@ -471,7 +471,7 @@ enum FocusProbe {
         }
         if args.count == 5 && args[1] == "--fixture", ["A", "C"].contains(args[2]),
            let parent = Int32(args[4]), getppid() == parent,
-           Bundle.main.bundleIdentifier == "org.local.vorss.focusprobe." + args[2].lowercased() {
+           Bundle.main.bundleIdentifier == "org.local.aurel.focusprobe." + args[2].lowercased() {
             let app = NSApplication.shared
             app.setActivationPolicy(.regular)
             app.finishLaunching()

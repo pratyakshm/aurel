@@ -119,7 +119,7 @@ enum CommandBarAppearTransitionTests {
                      && !SettingsBackupSupport.valueLooksRight(DefaultsKey.commandBarAppearTransition, true),
                      "a restored transition has to be text, not a switch")
 
-        let domain = "com.vorssaint.tests.command-bar-transition"
+        let domain = "app.aurel.tests.command-bar-transition"
         let stored = UserDefaults(suiteName: domain)!
         stored.removePersistentDomain(forName: domain)
         suite.expect(CommandBarAppearTransition.current(in: stored) == .default,

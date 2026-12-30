@@ -8,7 +8,7 @@ import SwiftUI
 
 enum NotchTests {
     private static func railContracts(_ suite: TestSuite) {
-        let domain = "com.vorssaint.tests.notch-fan-only"
+        let domain = "app.aurel.tests.notch-fan-only"
         let defaults = UserDefaults(suiteName: domain)!
         defaults.removePersistentDomain(forName: domain)
         defer { defaults.removePersistentDomain(forName: domain) }
@@ -555,7 +555,7 @@ enum NotchTests {
         suite.expect(wraps, "a player set wider by hand wraps the camera as the preset's does")
         // The Layout tab previews the home page at the width the island opens
         // it at, never a preset's wider island around it.
-        let editor = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Settings/NotchLayoutEditor.swift", encoding: .utf8)) ?? ""
+        let editor = (try? String(contentsOfFile: "Sources/Aurel/UI/Settings/NotchLayoutEditor.swift", encoding: .utf8)) ?? ""
         suite.expect(editor.contains("private var actualWidth: CGFloat { previewGeometry.expandedWidth }")
                      && editor.contains("return geometry.page(.controls, controls: NotchSupport.controls(),"),
                      "the Layout preview opens the home page as the island does")
@@ -710,13 +710,13 @@ enum NotchTests {
     /// way to the sections.
     private static func sectionNavigationButtonContracts(_ suite: TestSuite) {
         func source(_ path: String) -> String { (try? String(contentsOfFile: path, encoding: .utf8)) ?? "" }
-        let island = source("Sources/Vorssaint/UI/Notch/NotchView.swift")
+        let island = source("Sources/Aurel/UI/Notch/NotchView.swift")
         let row = (island.components(separatedBy: "private func bandRow(").dropFirst().first ?? "")
             .components(separatedBy: "private func updateControl(").first ?? ""
         suite.expect(!row.isEmpty && !row.contains("NotchSectionsButton")
                      && !row.contains("toggleSections") && !row.contains(#"symbol: "chevron.left""#),
                      "the row holds no section menu button")
-        let player = source("Sources/Vorssaint/UI/Notch/NotchMusicView.swift")
+        let player = source("Sources/Aurel/UI/Notch/NotchMusicView.swift")
         suite.expect(!player.contains("sectionsButton") && !player.contains("pageSectionsButton"),
                      "the player draws no section menu button of its own")
     }
@@ -814,7 +814,7 @@ enum NotchTests {
         suite.expect(content.width == CGFloat(304) && rows == 2 && narrowGap == CGFloat(0),
                      "at the narrowest width eight tiles sit in two rows of four with their gaps closed")
         // The island and its Layout preview hand the rail the same least gap.
-        for path in ["Sources/Vorssaint/UI/Notch/NotchControlsView.swift", "Sources/Vorssaint/UI/Settings/NotchLayoutEditor.swift"] {
+        for path in ["Sources/Aurel/UI/Notch/NotchControlsView.swift", "Sources/Aurel/UI/Settings/NotchLayoutEditor.swift"] {
             let source = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
             suite.expect(source.components(separatedBy: "leastSpacing: NotchLayout.shortcutLeastSpacing").count == 2,
                          "the home page's rail closes its gaps before it scrolls in \(path)")
@@ -939,8 +939,8 @@ enum NotchTests {
                          "below a \(Int(camera))-point camera the smallest island holds eight shortcuts in two rows of four")
         }
         // The island and its Layout preview space the rows as the layout does.
-        for (path, call) in [("Sources/Vorssaint/UI/Notch/NotchControlsView.swift", "rowSpacing: layout.shortcutRowSpacing"),
-                             ("Sources/Vorssaint/UI/Settings/NotchLayoutEditor.swift", "rowSpacing: controls.shortcutRowSpacing")] {
+        for (path, call) in [("Sources/Aurel/UI/Notch/NotchControlsView.swift", "rowSpacing: layout.shortcutRowSpacing"),
+                             ("Sources/Aurel/UI/Settings/NotchLayoutEditor.swift", "rowSpacing: controls.shortcutRowSpacing")] {
             let source = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
             suite.expect(source.components(separatedBy: call).count == 2,
                          "the home page's rail spaces its rows as its layout does in \(path)")
@@ -1044,7 +1044,7 @@ enum NotchTests {
                          "at the narrowest width the Tools arrows walk two rows of four: \(camera)")
         }
         // The island's page and the Content tab's preview share the view.
-        let source = (try? String(contentsOfFile: "Sources/Vorssaint/UI/QuickLauncher/QuickLauncherView.swift",
+        let source = (try? String(contentsOfFile: "Sources/Aurel/UI/QuickLauncher/QuickLauncherView.swift",
                                   encoding: .utf8)) ?? ""
         let rail = source.contains("leastSpacing: NotchLayout.toolLeastSpacing")
         let titles = source.contains("cell(item, titleInset: titleInset)") && source.contains(".padding(.horizontal, titleInset)")
@@ -1745,7 +1745,7 @@ enum NotchTests {
         suite.expect(extreme.width == 10 && extreme.height == -6, "a fit stays within its ranges")
         suite.expect(NotchCameraFit(width: .nan, height: .infinity) == .zero, "an unreadable fit means none")
 
-        let domain = "com.vorssaint.tests.notch-camera-fit"
+        let domain = "app.aurel.tests.notch-camera-fit"
         let defaults = UserDefaults(suiteName: domain)!
         defaults.removePersistentDomain(forName: domain)
         defer { defaults.removePersistentDomain(forName: domain) }
@@ -2041,7 +2041,7 @@ enum NotchTests {
         suite.expect(backupKeys.contains(DefaultsKey.notchShortcut)
                 && backupKeys.contains(DefaultsKey.notchShortcutEnabled),
                "the island shortcut travels with the settings backup")
-        let domain = "com.vorssaint.tests.notch-shortcut-\(UUID().uuidString)"
+        let domain = "app.aurel.tests.notch-shortcut-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: domain)!
         defer { defaults.removePersistentDomain(forName: domain) }
         func holds(installed: Bool = true, island: Bool = true, shortcut: Bool = true) -> Bool {
@@ -2056,7 +2056,7 @@ enum NotchTests {
         suite.expect(!holds(shortcut: false), "turning the island shortcut off releases its key")
         // The service is a singleton holding a real Carbon hotkey, so its
         // wiring is checked in the source, like the launch hooks below.
-        let service = (try? String(contentsOfFile: "Sources/Vorssaint/Services/Notch/NotchService.swift",
+        let service = (try? String(contentsOfFile: "Sources/Aurel/Services/Notch/NotchService.swift",
                                    encoding: .utf8)) ?? ""
         suite.expect(service.contains("hotkey.onPress = { [weak self] in self?.toggleFromShortcut() }"),
                "the island shortcut answers like a click on the island")
@@ -2068,7 +2068,7 @@ enum NotchTests {
     }
 
     private static func restingGlassContracts(_ suite: TestSuite) {
-        let domain = "com.vorssaint.tests.notch-resting-glass"
+        let domain = "app.aurel.tests.notch-resting-glass"
         let defaults = UserDefaults(suiteName: domain)!
         defaults.removePersistentDomain(forName: domain)
         defer { defaults.removePersistentDomain(forName: domain) }
@@ -2210,7 +2210,7 @@ enum NotchTests {
             suite.expect(strings.count == 4 && strings.allSatisfy { !$0.isEmpty && !$0.contains("—") },
                          "the clipboard entry size has complete strings in \(language.rawValue)")
         }
-        let sizeDomain = "com.vorssaint.tests.notch-clipboard-size"
+        let sizeDomain = "app.aurel.tests.notch-clipboard-size"
         let sizeDefaults = UserDefaults(suiteName: sizeDomain)!
         sizeDefaults.removePersistentDomain(forName: sizeDomain)
         defer { sizeDefaults.removePersistentDomain(forName: sizeDomain) }
@@ -2261,7 +2261,7 @@ enum NotchTests {
                      "an open image keeps its proportions within a range, and one with none is taken as wide")
         suite.expect(NotchLayout.clipboardCompactCardHeight < NotchLayout.clipboardCardHeight && NotchClipboardCardSize.dwell > 0,
                      "a compact entry is shorter than an open one and opens after a pause")
-        let domain = "com.vorssaint.tests.notch"
+        let domain = "app.aurel.tests.notch"
         let defaults = UserDefaults(suiteName: domain)!
         defaults.removePersistentDomain(forName: domain)
         defer { defaults.removePersistentDomain(forName: domain) }
@@ -2274,7 +2274,7 @@ enum NotchTests {
             defaults.set(value, forKey: key)
         }
         for (key, value) in AppFeature.availabilityDefaults { defaults.set(value, forKey: key) }
-        let firstInstall = "com.vorssaint.tests.notch-new-\(UUID().uuidString)"
+        let firstInstall = "app.aurel.tests.notch-new-\(UUID().uuidString)"
         let fresh = UserDefaults(suiteName: firstInstall)!
         defer { fresh.removePersistentDomain(forName: firstInstall) }
         fresh.set(NotchControlItem.defaultHidden, forKey: DefaultsKey.notchHiddenControls)
@@ -2307,7 +2307,7 @@ enum NotchTests {
         suite.expect(firstDefaults[DefaultsKey.notchIncludeOtherPlayers] as? Bool == true,
                      "new island setups follow every player unless limited to music apps")
 
-        let priorInstall = "com.vorssaint.tests.notch-existing-\(UUID().uuidString)"
+        let priorInstall = "app.aurel.tests.notch-existing-\(UUID().uuidString)"
         let existing = UserDefaults(suiteName: priorInstall)!
         defer { existing.removePersistentDomain(forName: priorInstall) }
         existing.set(true, forKey: DefaultsKey.notchEnabled)
@@ -2339,7 +2339,7 @@ enum NotchTests {
         suite.expect(!existing.bool(forKey: DefaultsKey.notchAppPanel),
                      "the one-time migration does not run again after a later preference change")
 
-        let priorChoice = "com.vorssaint.tests.notch-choice-\(UUID().uuidString)"
+        let priorChoice = "app.aurel.tests.notch-choice-\(UUID().uuidString)"
         let configured = UserDefaults(suiteName: priorChoice)!
         defer { configured.removePersistentDomain(forName: priorChoice) }
         configured.set(true, forKey: DefaultsKey.notchReturnHome)
@@ -2683,11 +2683,11 @@ enum NotchTests {
                      "the keyboard light level is opt-in and follows the brightness feature")
         suite.expect(lightNeedsHardware,
                      "a level restored from a Mac with a keyboard light stays out of an island without one")
-        let launch = (try? String(contentsOfFile: "Sources/Vorssaint/main.swift", encoding: .utf8)) ?? ""
+        let launch = (try? String(contentsOfFile: "Sources/Aurel/main.swift", encoding: .utf8)) ?? ""
         suite.expect(launch.contains("NotchControlItem.keyboardLightIsSupported = { BrightnessService.keyboardLightIsSupported }"),
                      "launch asks the brightness service whether this Mac has a keyboard light")
-        let controlsView = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Notch/NotchControlsView.swift", encoding: .utf8)) ?? ""
-        let layoutEditor = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Settings/NotchLayoutEditor.swift", encoding: .utf8)) ?? ""
+        let controlsView = (try? String(contentsOfFile: "Sources/Aurel/UI/Notch/NotchControlsView.swift", encoding: .utf8)) ?? ""
+        let layoutEditor = (try? String(contentsOfFile: "Sources/Aurel/UI/Settings/NotchLayoutEditor.swift", encoding: .utf8)) ?? ""
         suite.expect(["NotchBandLevels(band: band, levels: bandLevels, side: .leading)",
                       "NotchBandLevels(band: band, levels: bandLevels, side: .trailing)",
                       "NotchLevelRow(levels: belowLevels)"].allSatisfy { layout in
@@ -3887,9 +3887,9 @@ enum NotchTests {
         }
         // Catalog Island Look offers All displays in its display picker, and
         // NotchService still delegates display reachability to NotchSupport.
-        let islandLook = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Settings/Catalog/CatalogIsland+Look.swift",
+        let islandLook = (try? String(contentsOfFile: "Sources/Aurel/UI/Settings/Catalog/CatalogIsland+Look.swift",
                                       encoding: .utf8)) ?? ""
-        let notchServiceSource = (try? String(contentsOfFile: "Sources/Vorssaint/Services/Notch/NotchService.swift",
+        let notchServiceSource = (try? String(contentsOfFile: "Sources/Aurel/Services/Notch/NotchService.swift",
                                               encoding: .utf8)) ?? ""
         suite.expect(islandLook.contains("Setting(\"island.display\"")
                      && islandLook.contains("Choice(NotchDisplay.all.rawValue, t.allDisplays)")
@@ -4024,7 +4024,7 @@ enum NotchTests {
                "invalid internal positions cannot be serialized into adapter input")
     }
     private static func calendarContracts(_ suite: TestSuite) {
-        let entitlements = NSDictionary(contentsOfFile: "Resources/Vorssaint.entitlements") as? [String: Any]
+        let entitlements = NSDictionary(contentsOfFile: "Resources/Aurel.entitlements") as? [String: Any]
         let info = NSDictionary(contentsOfFile: "Resources/Info.plist") as? [String: Any]
         suite.expect(entitlements?["com.apple.security.personal-information.calendars"] as? Bool == true
                && !(info?["NSCalendarsFullAccessUsageDescription"] as? String ?? "").isEmpty,
@@ -4053,9 +4053,9 @@ enum NotchTests {
                && !NotchSupport.keepsPermissionSurface(requesting: false, resolvedAt: 10, now: 11)
                && !NotchSupport.keepsPermissionSurface(requesting: false, resolvedAt: 10, now: 9),
                "permission resolution protects only the short reactivation interval")
-        let defaults = UserDefaults(suiteName: "com.vorssaint.tests.notch-calendar")!
-        defaults.removePersistentDomain(forName: "com.vorssaint.tests.notch-calendar")
-        defer { defaults.removePersistentDomain(forName: "com.vorssaint.tests.notch-calendar") }
+        let defaults = UserDefaults(suiteName: "app.aurel.tests.notch-calendar")!
+        defaults.removePersistentDomain(forName: "app.aurel.tests.notch-calendar")
+        defer { defaults.removePersistentDomain(forName: "app.aurel.tests.notch-calendar") }
         for (key, value) in Defaults.registeredDefaults where key.hasPrefix("notch") { defaults.set(value, forKey: key) }
         for (key, value) in AppFeature.availabilityDefaults { defaults.set(value, forKey: key) }
         suite.expect(!NotchCalendarSupport.isEnabled(in: defaults), "calendar starts off")
@@ -4584,7 +4584,7 @@ enum NotchTests {
                    && label.contains("52") && !words.isEmpty,
                    "VoiceOver reads a row's week number as that week in \(language.rawValue)")
         }
-        let monthView = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Notch/NotchCalendarMonthView.swift",
+        let monthView = (try? String(contentsOfFile: "Sources/Aurel/UI/Notch/NotchCalendarMonthView.swift",
                                      encoding: .utf8)) ?? ""
         let weekNumberView = monthView.components(separatedBy: "struct NotchCalendarWeekNumber: View {").last ?? ""
         suite.expect(monthView.components(separatedBy: "NotchCalendarWeekNumber(date: date, text: text,").count == 3

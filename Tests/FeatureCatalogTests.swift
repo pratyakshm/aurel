@@ -197,7 +197,7 @@ enum FeatureCatalogTests {
         // 2s window made the gesture impossible for anyone pressing Escape
         // slower than once per two seconds (#697).
         let cleaningSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/CleaningMode/CleaningModeManager.swift",
+            contentsOfFile: "Sources/Aurel/Services/CleaningMode/CleaningModeManager.swift",
             encoding: .utf8)) ?? ""
         let cleaningCode = cleaningSource
             .components(separatedBy: "\n")
@@ -552,7 +552,7 @@ enum FeatureCatalogTests {
         suite.expect(AppFeature.switcher.availabilityKey == "featureAvailable.switcher",
                "availability key derives from the raw value")
 
-        let installSuiteName = "com.vorssaint.tests.feature-install.\(UUID().uuidString)"
+        let installSuiteName = "app.aurel.tests.feature-install.\(UUID().uuidString)"
         if let installDefaults = UserDefaults(suiteName: installSuiteName) {
             func savedValues() -> [String: Any] {
                 installDefaults.persistentDomain(forName: installSuiteName) ?? [:]
@@ -585,7 +585,7 @@ enum FeatureCatalogTests {
         } else {
             suite.expect(false, "feature install defaults suite can be created")
         }
-        let runtimeSource = (try? String(contentsOfFile: "Sources/Vorssaint/App/FeatureRuntime.swift",
+        let runtimeSource = (try? String(contentsOfFile: "Sources/Aurel/App/FeatureRuntime.swift",
                                          encoding: .utf8)) ?? ""
         suite.expect(runtimeSource.contains(
             "setAvailable(AppFeature.allCases, available, enablingFirstInstalls: false)"),
@@ -627,7 +627,7 @@ enum FeatureCatalogTests {
                 && (AppFeature.availabilityDefaults[AppFeature.notchMascot.availabilityKey] as? Bool) == false
                 && (AppFeature.availabilityDefaults[AppFeature.quitApps.availabilityKey] as? Bool) == false,
                "features added after the list was frozen wait on the Features page instead of installing themselves")
-        let linearScrollSuiteName = "com.vorssaint.tests.linear-scroll-availability.\(UUID().uuidString)"
+        let linearScrollSuiteName = "app.aurel.tests.linear-scroll-availability.\(UUID().uuidString)"
         if let linearDefaults = UserDefaults(suiteName: linearScrollSuiteName) {
             Defaults.migrateLinearScrollAvailability(in: linearDefaults)
             suite.expect(linearDefaults.object(forKey: AppFeature.linearScroll.availabilityKey) == nil,
@@ -645,7 +645,7 @@ enum FeatureCatalogTests {
             suite.expect(false, "linear scrolling availability suite can be created")
         }
 
-        let watchSuiteName = "com.vorssaint.tests.notch-watch-availability.\(UUID().uuidString)"
+        let watchSuiteName = "app.aurel.tests.notch-watch-availability.\(UUID().uuidString)"
         if let watchDefaults = UserDefaults(suiteName: watchSuiteName) {
             Defaults.migrateNotchWatchAvailability(in: watchDefaults)
             suite.expect(watchDefaults.object(forKey: AppFeature.notchWatch.availabilityKey) == nil,
@@ -700,7 +700,7 @@ enum FeatureCatalogTests {
                "an uninstalled feature is never offered")
         // The scroll axes migration saves the horizontal switch on every Mac
         // at launch, before any registered default exists.
-        let migratedAxesSuiteName = "com.vorssaint.tests.never-switched-on.\(UUID().uuidString)"
+        let migratedAxesSuiteName = "app.aurel.tests.never-switched-on.\(UUID().uuidString)"
         if let migratedAxesDefaults = UserDefaults(suiteName: migratedAxesSuiteName) {
             Defaults.migrateScrollInverterAxes(in: migratedAxesDefaults)
             let migrated = migratedAxesDefaults.persistentDomain(forName: migratedAxesSuiteName) ?? [:]
@@ -715,7 +715,7 @@ enum FeatureCatalogTests {
         suite.expect(SettingsBackupSupport.exportKeys().contains(DefaultsKey.featureHubKeptFeatures),
                "features someone chose to keep travel in backups, so a restored Mac never offers them again")
         let featureRuntimeSourceForBatch = (try? String(
-            contentsOfFile: "Sources/Vorssaint/App/FeatureRuntime.swift",
+            contentsOfFile: "Sources/Aurel/App/FeatureRuntime.swift",
             encoding: .utf8)) ?? ""
         let compactRuntimeSource = featureRuntimeSourceForBatch.filter { !$0.isWhitespace }
         suite.expect(compactRuntimeSource.contains("funcsetAvailable(_features:[AppFeature],_available:Bool,enablingFirstInstalls:Bool=true)")
@@ -751,7 +751,7 @@ enum FeatureCatalogTests {
             "appManagement", "calendar",
         ], "permission portal contains every supported permission")
         let onboardingViewSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Onboarding/OnboardingView.swift",
+            contentsOfFile: "Sources/Aurel/UI/Onboarding/OnboardingView.swift",
             encoding: .utf8)) ?? ""
         suite.expect(onboardingViewSource.contains("let features = Set(AppFeature.allCases.filter(\\.isAvailable))")
                 && onboardingViewSource.contains("_selectedFeatures = State(initialValue: features)"),
@@ -795,10 +795,10 @@ enum FeatureCatalogTests {
                "no first-run preset installs a feature whose hardware the Mac may lack")
 
         let featureSwitchSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Settings/Catalog/FeatureSwitch.swift",
+            contentsOfFile: "Sources/Aurel/UI/Settings/Catalog/FeatureSwitch.swift",
             encoding: .utf8)) ?? ""
         let onboardingFeatureSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Onboarding/OnboardingView.swift",
+            contentsOfFile: "Sources/Aurel/UI/Onboarding/OnboardingView.swift",
             encoding: .utf8)) ?? ""
         suite.expect(featureSwitchSource.contains("var isOffered: Bool { isHardwareSupported || isAvailable }")
                 && onboardingFeatureSource.contains("installBlockedReason"),
@@ -829,9 +829,9 @@ enum FeatureCatalogTests {
         // preview and those controls inside CatalogApp, so every page is still
         // laid out eagerly. Only the search results may be lazy.
         let catalogAppSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Settings/Catalog/CatalogApp.swift",
+            contentsOfFile: "Sources/Aurel/UI/Settings/Catalog/CatalogApp.swift",
             encoding: .utf8)) ?? ""
-        let settingsWindowFolder = "Sources/Vorssaint/UI/Settings/Window"
+        let settingsWindowFolder = "Sources/Aurel/UI/Settings/Window"
         let settingsWindowFiles = (try? FileManager.default.contentsOfDirectory(atPath: settingsWindowFolder)) ?? []
         let lazyPageFiles = settingsWindowFiles.filter { name in
             let source = (try? String(contentsOfFile: "\(settingsWindowFolder)/\(name)", encoding: .utf8)) ?? ""
@@ -965,7 +965,7 @@ enum FeatureCatalogTests {
             applicationsURLs: []) == nil,
             "missing application-domain resolutions fail closed")
         let installerFixture = FileManager.default.temporaryDirectory
-            .appendingPathComponent("vorss-installer-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurel-installer-\(UUID().uuidString)", isDirectory: true)
         do {
             let fm = FileManager.default
             defer { try? fm.removeItem(at: installerFixture) }
@@ -974,7 +974,7 @@ enum FeatureCatalogTests {
             try fm.createDirectory(at: excluded, withIntermediateDirectories: true)
             let alias = installerFixture.appendingPathComponent("linked-build")
             try fm.createSymbolicLink(at: alias, withDestinationURL: excluded)
-            let marker = excluded.appendingPathComponent(".vorssaint-no-install")
+            let marker = excluded.appendingPathComponent(".aurel-no-install")
             try Data().write(to: marker)
             func offers(_ relative: String, browsable: Bool? = true) -> Bool {
                 DiskImageInstallerSupport.offersInstall(volumeIsBrowsable: browsable,
@@ -1581,7 +1581,7 @@ enum FeatureCatalogTests {
                 && decodedLegacyFanSnapshot?.temperatures == nil,
                "fan snapshots remain compatible with an older installed helper")
 
-        let fanMigrationSuite = "com.vorssaint.tests.fan-migration.\(UUID().uuidString)"
+        let fanMigrationSuite = "app.aurel.tests.fan-migration.\(UUID().uuidString)"
         if let fanMigration = UserDefaults(suiteName: fanMigrationSuite) {
             fanMigration.set(true, forKey: DefaultsKey.monitorShowFanControlBeta)
             Defaults.migrateFanControlVisibility(in: fanMigration)
@@ -2061,7 +2061,7 @@ enum FeatureCatalogTests {
                "WindowServer is protected")
         suite.expect(KillProcessSupport.isProtected(pid: 9999, name: "loginwindow", path: "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"),
                "loginwindow is protected")
-        suite.expect(KillProcessSupport.isProtected(pid: ProcessInfo.processInfo.processIdentifier, name: "Vorssaint"),
+        suite.expect(KillProcessSupport.isProtected(pid: ProcessInfo.processInfo.processIdentifier, name: "Aurel"),
                "current app PID is protected")
         suite.expect(!KillProcessSupport.isProtected(pid: 12345, name: "Safari", path: "/Applications/Safari.app/Contents/MacOS/Safari"),
                "ordinary user app is not protected")
@@ -2200,7 +2200,7 @@ enum FeatureCatalogTests {
                    !$0.permissions.contains(.accessibility)
                },
                "battery and quiet needs no accessibility permission at all")
-        let firstRunSuiteName = "com.vorssaint.tests.first-run.\(UUID().uuidString)"
+        let firstRunSuiteName = "app.aurel.tests.first-run.\(UUID().uuidString)"
         if let firstRunDefaults = UserDefaults(suiteName: firstRunSuiteName) {
             firstRunDefaults.register(defaults: AppFeature.availabilityDefaults)
             FeaturePreset.prepareFirstRunAvailability(in: firstRunDefaults)
@@ -2691,7 +2691,7 @@ enum FeatureCatalogTests {
         // AppKit reached from below the line would be a main thread violation
         // on every hotplug, wake and panel open.
         let brightnessSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/Display/BrightnessService.swift",
+            contentsOfFile: "Sources/Aurel/Services/Display/BrightnessService.swift",
             encoding: .utf8)) ?? ""
         let brightnessWorkQueueHalf = brightnessSource
             .components(separatedBy: "// MARK: - Rebuild (work queue)").last ?? ""
@@ -2925,8 +2925,8 @@ enum FeatureCatalogTests {
                 && !SettingsBackupSupport.exportKeys().contains(
                     DefaultsKey.brightnessExtendedDimmingPaths),
                "the per-monitor extended dimming choice stays on this Mac")
-        for surface in ["Sources/Vorssaint/UI/Settings/Catalog/CatalogCaptureSoundDisplay+Display.swift",
-                        "Sources/Vorssaint/UI/MenuPanel/BrightnessSection.swift"] {
+        for surface in ["Sources/Aurel/UI/Settings/Catalog/CatalogCaptureSoundDisplay+Display.swift",
+                        "Sources/Aurel/UI/MenuPanel/BrightnessSection.swift"] {
             let source = (try? String(contentsOfFile: surface, encoding: .utf8)) ?? ""
             suite.expect(source.contains("SoftwareDimmingButton(display: display"),
                    "\(surface) offers the software dimming choice on its display rows")

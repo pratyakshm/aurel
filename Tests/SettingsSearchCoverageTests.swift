@@ -7,7 +7,7 @@ import Foundation
 /// addresses, required permission surfaces, and Command Bar alias projection.
 enum SettingsSearchCoverageTests {
     static func run(_ suite: TestSuite) {
-        let catalogDir = "Sources/Vorssaint/UI/Settings/Catalog"
+        let catalogDir = "Sources/Aurel/UI/Settings/Catalog"
         let catalogFiles = (try? FileManager.default.contentsOfDirectory(atPath: catalogDir))?
             .filter { $0.hasSuffix(".swift") }
             .sorted()
@@ -115,11 +115,11 @@ enum SettingsSearchCoverageTests {
 
         // Required permission text stays wired on Window tool rows and in the
         // hosted Permissions portal.
-        let modelSource = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Settings/Window/SettingsModel.swift",
+        let modelSource = (try? String(contentsOfFile: "Sources/Aurel/UI/Settings/Window/SettingsModel.swift",
                                        encoding: .utf8)) ?? ""
-        let toolRowSource = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Settings/Window/ToolRow.swift",
+        let toolRowSource = (try? String(contentsOfFile: "Sources/Aurel/UI/Settings/Window/ToolRow.swift",
                                          encoding: .utf8)) ?? ""
-        let catalogAppSource = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Settings/Catalog/CatalogApp.swift",
+        let catalogAppSource = (try? String(contentsOfFile: "Sources/Aurel/UI/Settings/Catalog/CatalogApp.swift",
                                             encoding: .utf8)) ?? ""
         suite.expect(modelSource.contains("for permission in [AppPermission.accessibility, .screenRecording]")
                      && modelSource.contains("t.waitingFormat")

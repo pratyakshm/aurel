@@ -81,7 +81,7 @@ enum SpacesOrderTests {
     }
 
     static func run(_ suite: TestSuite) {
-        let name = "com.vorssaint.tests.spaces-order.\(UUID().uuidString)"
+        let name = "app.aurel.tests.spaces-order.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let marker = DefaultsKey.spacesOrderRestore
@@ -782,7 +782,7 @@ enum SpacesOrderTests {
                      && FeatureVisibilitySupport.features(for: .dock).contains(.spacesOrder),
                      "fixed Space order keeps its typed Dock destination")
         let windowsLayoutSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Settings/Catalog/CatalogWindows+Layout.swift",
+            contentsOfFile: "Sources/Aurel/UI/Settings/Catalog/CatalogWindows+Layout.swift",
             encoding: .utf8)) ?? ""
         let spacesTarget = SettingsFeatureTests.sampleCatalog(language: .enUS)
             .target(of: feature.settingsDestination, feature: .spacesOrder)

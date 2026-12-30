@@ -8,7 +8,7 @@
 
 ## Problem
 
-Title swipe uses two chained timers and a lock flag. A fast second swipe cannot interrupt the first. Code at `Sources/Vorssaint/UI/Notch/NotchView.swift:331`:
+Title swipe uses two chained timers and a lock flag. A fast second swipe cannot interrupt the first. Code at `Sources/Aurel/UI/Notch/NotchView.swift:331`:
 
 ```swift
 private func swipeCommitted(_ direction: NotchSectionSwipeDirection) {
@@ -46,13 +46,13 @@ private func swipeCommitted(_ direction: NotchSectionSwipeDirection) {
 }
 ```
 
-Guards at `Sources/Vorssaint/UI/Notch/NotchView.swift:315` and `:574` and `:581` drop all input while `sectionSwipeSettling` is true:
+Guards at `Sources/Aurel/UI/Notch/NotchView.swift:315` and `:574` and `:581` drop all input while `sectionSwipeSettling` is true:
 
 ```swift
 guard canSwipeSections, !sectionSwipeSettling else { return }
 ```
 
-State at `Sources/Vorssaint/UI/Notch/NotchView.swift:17-19`:
+State at `Sources/Aurel/UI/Notch/NotchView.swift:17-19`:
 
 ```swift
 @State private var sectionSwipeOffset: CGFloat = 0
@@ -108,7 +108,7 @@ Spring value comes from AUDIT.md section 4: `{ type: "spring", duration: 0.5, bo
 
 ## Repo conventions to follow
 
-- Springs use SwiftUI form in Notch UI. Exemplar at `Sources/Vorssaint/UI/Notch/NotchSectionsView.swift:65`:
+- Springs use SwiftUI form in Notch UI. Exemplar at `Sources/Aurel/UI/Notch/NotchSectionsView.swift:65`:
 ```swift
 .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0), value: first)
 ```
@@ -117,11 +117,11 @@ Spring value comes from AUDIT.md section 4: `{ type: "spring", duration: 0.5, bo
 
 ## Steps
 
-1. In `Sources/Vorssaint/UI/Notch/NotchView.swift:15-19`, delete `sectionSwipeActive` and `sectionSwipeSettling`. Keep `sectionSwipeOffset`.
+1. In `Sources/Aurel/UI/Notch/NotchView.swift:15-19`, delete `sectionSwipeActive` and `sectionSwipeSettling`. Keep `sectionSwipeOffset`.
 2. Replace `swipeChanged`, `swipeCancelled`, `swipeCommitted` with the target code above.
-3. In `sectionTitle` gesture at `Sources/Vorssaint/UI/Notch/NotchView.swift:573-596`, delete every `!sectionSwipeSettling` guard.
-4. In `expanded` at `Sources/Vorssaint/UI/Notch/NotchView.swift:395-406`, delete the `!sectionSwipeSettling` guard in `onChange(of: service.selected)`. Keep the offset reset.
-5. Delete `NotchSectionSwipeLogic.spring()` at `Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift:23-25` if nothing else calls it. Use the inline spring from the target code.
+3. In `sectionTitle` gesture at `Sources/Aurel/UI/Notch/NotchView.swift:573-596`, delete every `!sectionSwipeSettling` guard.
+4. In `expanded` at `Sources/Aurel/UI/Notch/NotchView.swift:395-406`, delete the `!sectionSwipeSettling` guard in `onChange(of: service.selected)`. Keep the offset reset.
+5. Delete `NotchSectionSwipeLogic.spring()` at `Sources/Aurel/UI/Notch/NotchSectionSwipe.swift:23-25` if nothing else calls it. Use the inline spring from the target code.
 
 ## Boundaries
 
@@ -132,6 +132,6 @@ Spring value comes from AUDIT.md section 4: `{ type: "spring", duration: 0.5, bo
 
 ## Verification
 
-- **Mechanical**: parse check with `swiftc -parse Sources/Vorssaint/UI/Notch/NotchView.swift Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift`. Expect exit 0.
+- **Mechanical**: parse check with `swiftc -parse Sources/Aurel/UI/Notch/NotchView.swift Sources/Aurel/UI/Notch/NotchSectionSwipe.swift`. Expect exit 0.
 - **Feel check**: open the island on AI Agents. Drag the title left halfway. Release. Confirm the page returns with one spring. Swipe left fast twice. Confirm the second swipe interrupts the first and never locks out. Reverse mid-motion. Confirm the page reverses at once.
 - **Done when**: no `asyncAfter` and no `sectionSwipeSettling` remain in `NotchView.swift`. Rapid title swipes never ignore input.

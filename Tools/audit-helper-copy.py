@@ -46,7 +46,7 @@ HELPER_KEYWORDS = (
 
 
 def main() -> int:
-    paths = sorted(glob.glob("Sources/Vorssaint/UI/**/*.swift", recursive=True))
+    paths = sorted(glob.glob("Sources/Aurel/UI/**/*.swift", recursive=True))
     total = 0
     for path in paths:
         if path.endswith("SettingsCard.swift"):

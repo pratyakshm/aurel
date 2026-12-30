@@ -1,6 +1,6 @@
 # DS — Central Design System Migration Log
 
-Tokens live in `Sources/Vorssaint/UI/Theme.swift` (`DS.Font`, `DS.Space`,
+Tokens live in `Sources/Aurel/UI/Theme.swift` (`DS.Font`, `DS.Space`,
 `DS.Radius`). Rule: new and touched views use `DS`; untouched views keep
 their literals until their panel is adopted. Smallest body text allowed is
 11pt (`DS.Font.panelFloor`).
@@ -214,7 +214,7 @@ Done (read-reviewed only; build and tests deliberately not run, one final build 
 
 - **`UI/MenuPanel/PowerSection.swift`:** popover hero is one `HeroGauge` (battery level, accent arc when Low Power Mode is on, tap toggles it, LOW POWER `PanelTag`, critical tag when the toggle fails; desktops show system watts) over a 6-cell `PanelMetaGrid` (SOURCE, TIME, TEMP, HEALTH, CYCLES, ADAPTER; health below 80% in critical). Title, status pill, temperature and health pills removed from the popover. Energy-apps row hit area is the whole row (frame, padding and `contentShape` inside the button label, no border). Peripherals are a `PanelTag` header plus plain rows. Popover uses `\.panelAccent`, white 0.4 and `PanelAccent.critical` only; the notch keeps its old hero, chips and palette.
 - **`UI/MenuPanel/PanelGraphics.swift` (`PowerFlowDiagram`):** flat popover variant (no node fills, borders or per-node colors; accent when flowing, white 0.4 idle, critical for a draining battery under 20%); notch variant unchanged.
-- **`Services/LowPowerModeController.swift` (new):** reads `ProcessInfo.isLowPowerModeEnabled`, observes `.NSProcessInfoPowerStateDidChange`, toggles through `sudo -n pmset -a lowpowermode 0|1`, installing the new rule behind one admin prompt on first use. **`Services/ShellSupport.swift`, `SudoersSupport.swift`:** separate `/etc/sudoers.d/vorssaint-lowpower` rule (uid spec, 0440, `visudo -c` check that deletes the file on failure); `Sudoers.remove` and `ruleFilesPresent` (so `SelfUninstall`) and `Tools/uninstall.sh` also cover it. Clamshell rule untouched.
+- **`Services/LowPowerModeController.swift` (new):** reads `ProcessInfo.isLowPowerModeEnabled`, observes `.NSProcessInfoPowerStateDidChange`, toggles through `sudo -n pmset -a lowpowermode 0|1`, installing the new rule behind one admin prompt on first use. **`Services/ShellSupport.swift`, `SudoersSupport.swift`:** separate `/etc/sudoers.d/aurel-lowpower` rule (uid spec, 0440, `visudo -c` check that deletes the file on failure); `Sudoers.remove` and `ruleFilesPresent` (so `SelfUninstall`) and `Tools/uninstall.sh` also cover it. Clamshell rule untouched.
 - **`Core/LowPowerStrings.swift` (new):** localized labels and admin prompt (18 languages).
 
 ### 2026-12-20 — Wave 2: Keep Awake hero gauge and meta grid
@@ -242,7 +242,7 @@ Done (`./build.sh` OK; `--test-suite=features` 2,129 checks OK, `--test-suite=me
 
 ### 2026-12-20 — Orbital Telemetry menu panel overhaul
 
-Done (`swiftc -typecheck` across `Sources/Vorssaint/**/*.swift` OK; `./build.sh --test-suite=metrics` 605 checks OK, `--test-suite=repository` 384 checks OK, `--test-suite=features` 2,129 checks OK):
+Done (`swiftc -typecheck` across `Sources/Aurel/**/*.swift` OK; `./build.sh --test-suite=metrics` 605 checks OK, `--test-suite=repository` 384 checks OK, `--test-suite=features` 2,129 checks OK):
 
 - **Design tokens & foundation (`UI/Theme.swift`, `UI/MenuPanel/PanelGraphics.swift`, `UI/MenuPanel/Sparkline.swift`):**
   Added `DS.Font.heroValue`, `metricValue`, `metricCompact`, `tabLabel` and `DS.Radius.tile`, `pill`; added `PanelPalette` adaptive light porcelain / dark obsidian accents and `PanelSurface` tile/reticle/shadow tokens. Added `PanelGraphics.swift` (`RadialGaugeRing`, `HUDCornerReticle`, `ThermalPill`, `ThermalGradientBar`, `SegmentedCapacityBar`, `TactilePressStyle`, `PanelIconButton`, plus `NotchDecorativeClock`-backed `CALayer` `OrbitalCoreBeacon`, `PowerFlowDiagram`, and `TacticalStatusDot`). Upgraded `Sparkline` to a smooth single-`Canvas` oscilloscope curve with reticle guides and hover value scrubbing.

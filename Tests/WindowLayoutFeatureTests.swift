@@ -1543,7 +1543,7 @@ enum WindowLayoutFeatureTests {
         suite.expect(Defaults.registeredDefaults[DefaultsKey.windowLayoutSideRepeatCyclesThirds] as? Bool == false,
                "window layout side repeat cycling stays off by default")
         let sideRepeatSettingsSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Settings/Catalog/CatalogWindows+Layout.swift",
+            contentsOfFile: "Sources/Aurel/UI/Settings/Catalog/CatalogWindows+Layout.swift",
             encoding: .utf8)) ?? ""
         let sideRepeatSetting = sideRepeatSettingsSource
             .components(separatedBy: "Setting(\"windowLayout.sideRepeat\"").dropFirst().first?
@@ -1553,7 +1553,7 @@ enum WindowLayoutFeatureTests {
                 && sideRepeatSetting.contains("wl.sideRepeatCycleCaption"),
                "window layout settings expose the side repeat cycle toggle and caption")
         let sideRepeatServiceSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/WindowLayout/WindowLayoutService.swift",
+            contentsOfFile: "Sources/Aurel/Services/WindowLayout/WindowLayoutService.swift",
             encoding: .utf8)) ?? ""
         let sideRepeatPlacement = sideRepeatServiceSource.components(separatedBy: "private func applyPlacement")
             .dropFirst().first?.components(separatedBy: "WindowLayoutGeometry.effectiveAction").first ?? ""

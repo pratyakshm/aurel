@@ -7,7 +7,7 @@ import ImageIO
 /// The editor's production copy methods, with an isolated pasteboard and
 /// defaults domain. Image bytes still go through the real renderer and AppKit.
 enum ScreenshotClipboardTests {
-    static let defaultsDomain = "com.vorssaint.tests.screenshot-clipboard.\(UUID().uuidString)"
+    static let defaultsDomain = "app.aurel.tests.screenshot-clipboard.\(UUID().uuidString)"
     static var copyDirectory: URL?
 
     enum UserDefaults {
@@ -19,7 +19,7 @@ enum ScreenshotClipboardTests {
     }
 
     final class Pasteboard {
-        let contents = AppKit.NSPasteboard(name: .init("Vorssaint.ScreenshotClipboardTests.\(UUID().uuidString)"))
+        let contents = AppKit.NSPasteboard(name: .init("Aurel.ScreenshotClipboardTests.\(UUID().uuidString)"))
         var acceptsWrites = true
         var beforeCount: (() -> Void)?
         var changeCount: Int {
@@ -33,7 +33,7 @@ enum ScreenshotClipboardTests {
             wroteOnMain = Thread.isMainThread
             return acceptsWrites && contents.writeObjects(objects)
         }
-        func declareVorssaintSource() { contents.declareVorssaintSource() }
+        func declareAurelSource() { contents.declareAurelSource() }
     }
 
     enum NSSound {
@@ -75,7 +75,7 @@ enum ScreenshotClipboardTests {
         suite.expect(SettingsBackupSupport.exportKeys().contains(DefaultsKey.screenshotCopyImageOnly),
                      "the image-only copy choice travels in a settings backup")
         let captureCatalogSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Settings/Catalog/CatalogCaptureSoundDisplay+Capture.swift",
+            contentsOfFile: "Sources/Aurel/UI/Settings/Catalog/CatalogCaptureSoundDisplay+Capture.swift",
             encoding: .utf8)) ?? ""
         suite.expect(captureCatalogSource.contains("Setting(\"screenshot.copyImageOnly\", ss.copyImageOnlyToggle,")
                      && captureCatalogSource.contains("DefaultsKey.screenshotCopyImageOnly"),

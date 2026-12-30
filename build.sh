@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Vorssaint
 
-# Builds Vorssaint, assembles the .app bundle, signs it and (with --install)
+# Builds Aurel, assembles the .app bundle, signs it and (with --install)
 # installs it into /Applications.
 #
 # The bundle is staged in a temporary directory outside ~/Documents: folders synced
@@ -26,7 +26,7 @@ trap cleanup EXIT
 # into the build sweeps like any other ending.
 trap 'exit 1' INT TERM HUP
 
-# Flags: --dev builds the local-only "Vorssaint (Developer)" variant (its own
+# Flags: --dev builds the local-only "Aurel (Developer)" variant (its own
 # bundle id, so it coexists with the official app); --install puts it in /Applications;
 # --optimized compiles the Developer variant with release optimization (-O), so it
 # uses the same CPU and memory as the official app.
@@ -47,10 +47,10 @@ for arg in "$@"; do
 done
 
 if (( DEV )); then
-    APP_NAME="Vorssaint (Developer)"
-    EXECUTABLE="VorssaintDeveloper"
-    APP_BUNDLE_ID="com.vorssaint.utils.dev"
-    BUILD_VARIANT_FLAGS=(-D VORSSAINT_DEVELOPMENT)
+    APP_NAME="Aurel (Developer)"
+    EXECUTABLE="AurelDeveloper"
+    APP_BUNDLE_ID="app.aurel.Aurel.dev"
+    BUILD_VARIANT_FLAGS=(-D AUREL_DEVELOPMENT)
     APP_OPTIMIZATION_FLAGS=(-Onone)
     BUILD_CONFIGURATION="debug"
     if (( OPTIMIZED )); then
@@ -58,9 +58,9 @@ if (( DEV )); then
         BUILD_CONFIGURATION="release"
     fi
 else
-    APP_NAME="Vorssaint"
-    EXECUTABLE="Vorssaint"
-    APP_BUNDLE_ID="com.vorssaint.utils"
+    APP_NAME="Aurel"
+    EXECUTABLE="Aurel"
+    APP_BUNDLE_ID="app.aurel.Aurel"
     BUILD_VARIANT_FLAGS=()
     APP_OPTIMIZATION_FLAGS=(-O)
     BUILD_CONFIGURATION="release"
@@ -69,10 +69,10 @@ FAN_HELPER_ID="$APP_BUNDLE_ID.fan-control"
 # Now Playing is read through /usr/bin/perl loading this library; see
 # Sources/NowPlayingAdapter. Staged under Contents/Frameworks, signed on its own.
 NOW_PLAYING_ADAPTER_ID="$APP_BUNDLE_ID.now-playing"
-NOW_PLAYING_ADAPTER="libVorssaintNowPlaying.dylib"
+NOW_PLAYING_ADAPTER="libAurelNowPlaying.dylib"
 TARGET="arm64-apple-macosx14.0"
-ENTITLEMENTS="Resources/Vorssaint.entitlements"
-LEGACY_IDENTITY="Vorssaint Utils Signing"
+ENTITLEMENTS="Resources/Aurel.entitlements"
+LEGACY_IDENTITY="Aurel Local Signing"
 
 developer_id_identity() {
     security find-identity -v -p codesigning 2>/dev/null \
@@ -88,8 +88,8 @@ legacy_identity_installed() {
     local probe signed=1
     # A locked keychain still lists its identities but cannot sign with them,
     # and this one is locked after every reboot; unlock it before asking.
-    security unlock-keychain -p vorssaint-signing \
-        "$HOME/Library/Keychains/vorssaint-signing.keychain-db" 2>/dev/null || true
+    security unlock-keychain -p aurel-signing \
+        "$HOME/Library/Keychains/aurel-signing.keychain-db" 2>/dev/null || true
     probe="$(mktemp)"
     cp /bin/echo "$probe"
     /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$probe" \
@@ -158,7 +158,7 @@ write_swift_output_file_map() {
 }
 
 sign_finder_new_file_extension() {
-    local extension="$1/Contents/PlugIns/VorssaintFinderNewFile.appex"
+    local extension="$1/Contents/PlugIns/AurelFinderNewFile.appex"
     local identity="$2"
     [[ -d "$extension" ]] || return 0
     local options=(--force --strip-disallowed-xattrs
@@ -209,8 +209,8 @@ finalize_installed_bundle_after_child() {
     echo "✓ Signature ready: $bundle"
 }
 
-if (( INSTALL && ! TEST )) && [[ "${VORSSAINT_INSTALL_CHILD:-0}" != "1" ]]; then
-    VORSSAINT_INSTALL_CHILD=1 "$0" "$@"
+if (( INSTALL && ! TEST )) && [[ "${AUREL_INSTALL_CHILD:-0}" != "1" ]]; then
+    AUREL_INSTALL_CHILD=1 "$0" "$@"
     child_status=$?
     if (( child_status != 0 )); then
         exit "$child_status"
@@ -253,13 +253,13 @@ discard_test_preferences() {
     # cfprefsd can recreate an emptied domain after the first removal. Require
     # two quiet checks, but keep a hard limit so persistent failures still fail CI.
     for attempt in {1..10}; do
-        for name in "vorss.tests." "com.vorssaint.tests."; do
+        for name in "aurel.tests." "app.aurel.tests."; do
             rm -f "$preferences"/$name*.plist(N)
         done
         rm -f "$preferences/metrics-tests.plist"
         sleep 0.2
         survivors=$(find "$preferences" -maxdepth 1 \
-            \( -name "vorss.tests.*.plist" -o -name "com.vorssaint.tests.*.plist" \
+            \( -name "aurel.tests.*.plist" -o -name "app.aurel.tests.*.plist" \
                -o -name "metrics-tests.plist" \) 2>/dev/null | wc -l | tr -d ' ')
         if [[ "$survivors" == "0" ]]; then
             quiet_passes=$((quiet_passes + 1))
@@ -285,383 +285,383 @@ if (( TEST )); then
     TEST_OBJECT_DIR="build/objects/tests"
     mkdir -p "$TEST_OBJECT_DIR"
     TEST_SOURCES=(
-        Sources/Vorssaint/Services/Media/MediaSupport.swift
-        Sources/Vorssaint/Services/EventTapSupport.swift
-        Sources/Vorssaint/Services/MainThreadGate.swift
-        Sources/Vorssaint/Services/MainHandledTap.swift
-        Sources/Vorssaint/Services/EventTap.swift
-        Sources/Vorssaint/Core/QuitProtectionSupport.swift
-        Sources/Vorssaint/Core/QuitProtectionStrings.swift
-        Sources/Vorssaint/Core/CalendarPermissionReader.swift
-        Sources/Vorssaint/Core/Defaults.swift
-        Sources/Vorssaint/Core/DefaultsChangeObserver.swift
-        Sources/Vorssaint/Core/NotchStrings.swift
-        Sources/Vorssaint/Core/NotchTourStrings.swift
-        Sources/Vorssaint/Core/NotchEditorStrings.swift
-        Sources/Vorssaint/UI/Settings/NotchSettingsTabRow.swift
-        Sources/Vorssaint/Core/NotchActivityStrings.swift
-        Sources/Vorssaint/Services/Notch/NotchTimerSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchAppFullscreen.swift
-        Sources/Vorssaint/Services/Notch/NotchTimerAlert.swift
-        Sources/Vorssaint/UI/Notch/NotchIslandAlert.swift
-        Sources/Vorssaint/Services/Notch/NotchAccessorySupport.swift
-        Sources/Vorssaint/Services/Notch/NotchAccessoryConnectionMonitor.swift
-        Sources/Vorssaint/Services/QuickTools/CameraPreviewSupport.swift
-        Sources/Vorssaint/Core/NotchMusicExtrasStrings.swift
-        Sources/Vorssaint/Core/NotchClipboardSizeStrings.swift
-        Sources/Vorssaint/Services/Notch/NotchLyricsSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchQueueSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchPreferredPlayer.swift
-        Sources/Vorssaint/Core/NotchFilesStrings.swift
-        Sources/Vorssaint/Core/NotchWatchStrings.swift
-        Sources/Vorssaint/Services/Notch/NotchWatchSupport.swift
-        Sources/Vorssaint/Core/NotchMascotStrings.swift
-        Sources/Vorssaint/Services/Notch/NotchMascotSupport.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarDropletMotion.swift
-        Sources/Vorssaint/Services/Notch/NotchFileToolsSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchDownloadSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchDownloadProgressObserver.swift
-        Sources/Vorssaint/Core/NotchCalendarStrings.swift
-        Sources/Vorssaint/Core/NotchNotificationStrings.swift
-        Sources/Vorssaint/Core/NotchGestureStrings.swift
-        Sources/Vorssaint/Core/NotchAgentStrings.swift
-        Sources/Vorssaint/Core/CodexAccountStrings.swift
-        Sources/Vorssaint/Core/ClaudeAccountStrings.swift
-        Sources/Vorssaint/Services/Notch/NotchAgentSupport.swift
-        Sources/Vorssaint/Core/NotchLockScreenStrings.swift
-        Sources/Vorssaint/Services/Notch/NotchLockScreenSupport.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentUsageModels.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentPricing.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentLogObject.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentLogParser.swift
-        Sources/Vorssaint/Services/AgentUsage/Harness/AgentHarnessReader.swift
-        Sources/Vorssaint/Services/AgentUsage/Harness/ClaudeReader.swift
-        Sources/Vorssaint/Services/AgentUsage/Harness/CodexReader.swift
-        Sources/Vorssaint/Services/AgentUsage/Harness/OpenCodeReader.swift
-        Sources/Vorssaint/Services/AgentUsage/Harness/CopilotReader.swift
-        Sources/Vorssaint/Services/AgentUsage/Harness/CursorReader.swift
-        Sources/Vorssaint/Services/AgentUsage/Harness/CursorTranscriptAccess.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentUsageSummary.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentUsageStore.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentUsageArchive.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentClaudeAppUsage.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentCLIConversation.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentClaudeServer.swift
-        Sources/Vorssaint/Services/AgentUsage/ClaudeAccountProfile.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentCodexServer.swift
-        Sources/Vorssaint/Services/AgentUsage/CodexAccountLimits.swift
-        Sources/Vorssaint/Services/AgentUsage/CodexProfileLimitsService.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentOpenCodeReader.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentCursorReader.swift
-        Sources/Vorssaint/Services/AgentUsage/AgentCursorUsage.swift
-        Sources/Vorssaint/Services/Notch/NotchGestureSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchSectionPaging.swift
-        Sources/Vorssaint/Services/Notch/NotchSliderEditing.swift
-        Sources/Vorssaint/Services/Notch/NotchNotificationSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchNotificationReaderCore.swift
-        Sources/Vorssaint/Services/Notch/NotchCalendarSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchKeepAwakeSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchMenuBarSpace.swift
-        Sources/Vorssaint/Services/Notch/NotchAudioLevelSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchVolumeKeyGate.swift
-        Sources/Vorssaint/Services/Notch/NotchMusicSupport.swift
-        Sources/Vorssaint/UI/Notch/NotchDecorativeClock.swift
-        Sources/Vorssaint/Services/Notch/NotchBrowserArtworkSupport.swift
-        Sources/Vorssaint/UI/Notch/NotchEqualizerBars.swift
-        Sources/Vorssaint/UI/Notch/NotchScrollEdgeFade.swift
-        Sources/Vorssaint/UI/Notch/NotchAgentComponents.swift
-        Sources/Vorssaint/UI/Notch/NotchAgentAnimationView.swift
-        Sources/Vorssaint/UI/WindowVisibilityReader.swift
-        Sources/Vorssaint/Services/Notch/NotchMusicAutomationSupport.swift
-        Sources/Vorssaint/Services/Notch/NotchMusicAutomation.swift
-        Sources/Vorssaint/Services/Notch/NotchPlaybackSource.swift
-        Sources/Vorssaint/Services/Notch/NotchMediaExposure.swift
-        Sources/Vorssaint/Services/Notch/NotchPlaybackCommand.swift
-        Sources/Vorssaint/Services/Notch/NotchMusicCommandWriter.swift
-        Sources/Vorssaint/Core/FeatureCatalog.swift
-        Sources/Vorssaint/Core/FeaturePresets.swift
-        Sources/Vorssaint/Core/FeatureHubStrings.swift
-        Sources/Vorssaint/Core/MixerScreenSharingStrings.swift
-        Sources/Vorssaint/Core/ShortcutSettingsStrings.swift
-        Sources/Vorssaint/Core/SwitcherShortcutStrings.swift
-        Sources/Vorssaint/Core/SettingsBackupSupport.swift
-        Sources/Vorssaint/Core/BackupStrings.swift
-        Sources/Vorssaint/Core/SnippetStrings.swift
-        Sources/Vorssaint/Core/AlertSoundStrings.swift
-        Sources/Vorssaint/Core/BrightnessStrings.swift
-        Sources/Vorssaint/Core/MediaImageStrings.swift
-        Sources/Vorssaint/Core/QuickToggleStrings.swift
-        Sources/Vorssaint/Core/ScreenshotStrings.swift
-        Sources/Vorssaint/Core/RecentCaptureStrings.swift
-        Sources/Vorssaint/Core/RecorderStrings.swift
-        Sources/Vorssaint/Core/RecorderShareStrings.swift
-        Sources/Vorssaint/Core/CameraPreviewStrings.swift
-        Sources/Vorssaint/Core/WallpaperStrings.swift
-        Sources/Vorssaint/Services/Wallpaper/WallpaperSupport.swift
-        Sources/Vorssaint/UI/MenuPanel/WallpaperThumbnailView.swift
-        Sources/Vorssaint/Core/ScratchpadStrings.swift
-        Sources/Vorssaint/Core/FinderRenameStrings.swift
-        Sources/Vorssaint/Core/FinderNewFileStrings.swift
-        Sources/Vorssaint/Core/FinderNewFileSupport.swift
+        Sources/Aurel/Services/Media/MediaSupport.swift
+        Sources/Aurel/Services/EventTapSupport.swift
+        Sources/Aurel/Services/MainThreadGate.swift
+        Sources/Aurel/Services/MainHandledTap.swift
+        Sources/Aurel/Services/EventTap.swift
+        Sources/Aurel/Core/QuitProtectionSupport.swift
+        Sources/Aurel/Core/QuitProtectionStrings.swift
+        Sources/Aurel/Core/CalendarPermissionReader.swift
+        Sources/Aurel/Core/Defaults.swift
+        Sources/Aurel/Core/DefaultsChangeObserver.swift
+        Sources/Aurel/Core/NotchStrings.swift
+        Sources/Aurel/Core/NotchTourStrings.swift
+        Sources/Aurel/Core/NotchEditorStrings.swift
+        Sources/Aurel/UI/Settings/NotchSettingsTabRow.swift
+        Sources/Aurel/Core/NotchActivityStrings.swift
+        Sources/Aurel/Services/Notch/NotchTimerSupport.swift
+        Sources/Aurel/Services/Notch/NotchAppFullscreen.swift
+        Sources/Aurel/Services/Notch/NotchTimerAlert.swift
+        Sources/Aurel/UI/Notch/NotchIslandAlert.swift
+        Sources/Aurel/Services/Notch/NotchAccessorySupport.swift
+        Sources/Aurel/Services/Notch/NotchAccessoryConnectionMonitor.swift
+        Sources/Aurel/Services/QuickTools/CameraPreviewSupport.swift
+        Sources/Aurel/Core/NotchMusicExtrasStrings.swift
+        Sources/Aurel/Core/NotchClipboardSizeStrings.swift
+        Sources/Aurel/Services/Notch/NotchLyricsSupport.swift
+        Sources/Aurel/Services/Notch/NotchQueueSupport.swift
+        Sources/Aurel/Services/Notch/NotchPreferredPlayer.swift
+        Sources/Aurel/Core/NotchFilesStrings.swift
+        Sources/Aurel/Core/NotchWatchStrings.swift
+        Sources/Aurel/Services/Notch/NotchWatchSupport.swift
+        Sources/Aurel/Core/NotchMascotStrings.swift
+        Sources/Aurel/Services/Notch/NotchMascotSupport.swift
+        Sources/Aurel/Services/CommandBar/CommandBarDropletMotion.swift
+        Sources/Aurel/Services/Notch/NotchFileToolsSupport.swift
+        Sources/Aurel/Services/Notch/NotchDownloadSupport.swift
+        Sources/Aurel/Services/Notch/NotchDownloadProgressObserver.swift
+        Sources/Aurel/Core/NotchCalendarStrings.swift
+        Sources/Aurel/Core/NotchNotificationStrings.swift
+        Sources/Aurel/Core/NotchGestureStrings.swift
+        Sources/Aurel/Core/NotchAgentStrings.swift
+        Sources/Aurel/Core/CodexAccountStrings.swift
+        Sources/Aurel/Core/ClaudeAccountStrings.swift
+        Sources/Aurel/Services/Notch/NotchAgentSupport.swift
+        Sources/Aurel/Core/NotchLockScreenStrings.swift
+        Sources/Aurel/Services/Notch/NotchLockScreenSupport.swift
+        Sources/Aurel/Services/AgentUsage/AgentUsageModels.swift
+        Sources/Aurel/Services/AgentUsage/AgentPricing.swift
+        Sources/Aurel/Services/AgentUsage/AgentLogObject.swift
+        Sources/Aurel/Services/AgentUsage/AgentLogParser.swift
+        Sources/Aurel/Services/AgentUsage/Harness/AgentHarnessReader.swift
+        Sources/Aurel/Services/AgentUsage/Harness/ClaudeReader.swift
+        Sources/Aurel/Services/AgentUsage/Harness/CodexReader.swift
+        Sources/Aurel/Services/AgentUsage/Harness/OpenCodeReader.swift
+        Sources/Aurel/Services/AgentUsage/Harness/CopilotReader.swift
+        Sources/Aurel/Services/AgentUsage/Harness/CursorReader.swift
+        Sources/Aurel/Services/AgentUsage/Harness/CursorTranscriptAccess.swift
+        Sources/Aurel/Services/AgentUsage/AgentUsageSummary.swift
+        Sources/Aurel/Services/AgentUsage/AgentUsageStore.swift
+        Sources/Aurel/Services/AgentUsage/AgentUsageArchive.swift
+        Sources/Aurel/Services/AgentUsage/AgentClaudeAppUsage.swift
+        Sources/Aurel/Services/AgentUsage/AgentCLIConversation.swift
+        Sources/Aurel/Services/AgentUsage/AgentClaudeServer.swift
+        Sources/Aurel/Services/AgentUsage/ClaudeAccountProfile.swift
+        Sources/Aurel/Services/AgentUsage/AgentCodexServer.swift
+        Sources/Aurel/Services/AgentUsage/CodexAccountLimits.swift
+        Sources/Aurel/Services/AgentUsage/CodexProfileLimitsService.swift
+        Sources/Aurel/Services/AgentUsage/AgentOpenCodeReader.swift
+        Sources/Aurel/Services/AgentUsage/AgentCursorReader.swift
+        Sources/Aurel/Services/AgentUsage/AgentCursorUsage.swift
+        Sources/Aurel/Services/Notch/NotchGestureSupport.swift
+        Sources/Aurel/Services/Notch/NotchSectionPaging.swift
+        Sources/Aurel/Services/Notch/NotchSliderEditing.swift
+        Sources/Aurel/Services/Notch/NotchNotificationSupport.swift
+        Sources/Aurel/Services/Notch/NotchNotificationReaderCore.swift
+        Sources/Aurel/Services/Notch/NotchCalendarSupport.swift
+        Sources/Aurel/Services/Notch/NotchKeepAwakeSupport.swift
+        Sources/Aurel/Services/Notch/NotchSupport.swift
+        Sources/Aurel/Services/Notch/NotchMenuBarSpace.swift
+        Sources/Aurel/Services/Notch/NotchAudioLevelSupport.swift
+        Sources/Aurel/Services/Notch/NotchVolumeKeyGate.swift
+        Sources/Aurel/Services/Notch/NotchMusicSupport.swift
+        Sources/Aurel/UI/Notch/NotchDecorativeClock.swift
+        Sources/Aurel/Services/Notch/NotchBrowserArtworkSupport.swift
+        Sources/Aurel/UI/Notch/NotchEqualizerBars.swift
+        Sources/Aurel/UI/Notch/NotchScrollEdgeFade.swift
+        Sources/Aurel/UI/Notch/NotchAgentComponents.swift
+        Sources/Aurel/UI/Notch/NotchAgentAnimationView.swift
+        Sources/Aurel/UI/WindowVisibilityReader.swift
+        Sources/Aurel/Services/Notch/NotchMusicAutomationSupport.swift
+        Sources/Aurel/Services/Notch/NotchMusicAutomation.swift
+        Sources/Aurel/Services/Notch/NotchPlaybackSource.swift
+        Sources/Aurel/Services/Notch/NotchMediaExposure.swift
+        Sources/Aurel/Services/Notch/NotchPlaybackCommand.swift
+        Sources/Aurel/Services/Notch/NotchMusicCommandWriter.swift
+        Sources/Aurel/Core/FeatureCatalog.swift
+        Sources/Aurel/Core/FeaturePresets.swift
+        Sources/Aurel/Core/FeatureHubStrings.swift
+        Sources/Aurel/Core/MixerScreenSharingStrings.swift
+        Sources/Aurel/Core/ShortcutSettingsStrings.swift
+        Sources/Aurel/Core/SwitcherShortcutStrings.swift
+        Sources/Aurel/Core/SettingsBackupSupport.swift
+        Sources/Aurel/Core/BackupStrings.swift
+        Sources/Aurel/Core/SnippetStrings.swift
+        Sources/Aurel/Core/AlertSoundStrings.swift
+        Sources/Aurel/Core/BrightnessStrings.swift
+        Sources/Aurel/Core/MediaImageStrings.swift
+        Sources/Aurel/Core/QuickToggleStrings.swift
+        Sources/Aurel/Core/ScreenshotStrings.swift
+        Sources/Aurel/Core/RecentCaptureStrings.swift
+        Sources/Aurel/Core/RecorderStrings.swift
+        Sources/Aurel/Core/RecorderShareStrings.swift
+        Sources/Aurel/Core/CameraPreviewStrings.swift
+        Sources/Aurel/Core/WallpaperStrings.swift
+        Sources/Aurel/Services/Wallpaper/WallpaperSupport.swift
+        Sources/Aurel/UI/MenuPanel/WallpaperThumbnailView.swift
+        Sources/Aurel/Core/ScratchpadStrings.swift
+        Sources/Aurel/Core/FinderRenameStrings.swift
+        Sources/Aurel/Core/FinderNewFileStrings.swift
+        Sources/Aurel/Core/FinderNewFileSupport.swift
         Sources/FinderNewFileExtension/FinderNewFileExtension.swift
-        Sources/Vorssaint/Services/Finder/FinderNewFileCreator.swift
-        Sources/Vorssaint/Core/CommandBarStrings.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarPrimaryAction.swift
-        Sources/Vorssaint/Core/FeedbackStrings.swift
-        Sources/Vorssaint/Core/RadialMenuStrings.swift
-        Sources/Vorssaint/Core/MenuBarAppearanceStrings.swift
-        Sources/Vorssaint/Core/AppAppearance.swift
-        Sources/Vorssaint/Core/AppearanceStrings.swift
-        Sources/Vorssaint/Core/GeneralSettingsStrings.swift
-        Sources/Vorssaint/Core/SettingsPageStrings.swift
-        Sources/Vorssaint/Core/BatteryTimeStrings.swift
-        Sources/Vorssaint/Core/CPUCoreStrings.swift
-        Sources/Vorssaint/Core/MonitorLayoutStrings.swift
-        Sources/Vorssaint/Core/KeepAwakeStrings.swift
-        Sources/Vorssaint/Core/KeepAwakeHUDStrings.swift
-        Sources/Vorssaint/Core/LowPowerStrings.swift
-        Sources/Vorssaint/Core/SystemHUDStrings.swift
-        Sources/Vorssaint/Core/PanelHelpStrings.swift
-        Sources/Vorssaint/Core/OnePlusBudsStrings.swift
-        Sources/Vorssaint/Core/BluetoothSleepStrings.swift
-        Sources/Vorssaint/Core/PermissionGuideStrings.swift
-        Sources/Vorssaint/Core/FanControlStrings.swift
-        Sources/Vorssaint/Core/ConnectedDevicesStrings.swift
-        Sources/Vorssaint/Services/FanControl/FanControlSupport.swift
-        Sources/Vorssaint/Services/FanControl/FanControlResumeSupport.swift
-        Sources/Vorssaint/Services/Snippets/TextSnippetSupport.swift
-        Sources/Vorssaint/Services/RadialMenu/RadialMenuSupport.swift
-        Sources/Vorssaint/Services/QuickTools/ScratchpadSupport.swift
-        Sources/Vorssaint/Services/QuickTools/ScratchpadStore.swift
-        Sources/Vorssaint/Services/KillProcess/KillProcessSupport.swift
-        Sources/Vorssaint/Services/Recorder/RecorderSupport.swift
-        Sources/Vorssaint/Services/Recorder/RecorderSampleTiming.swift
-        Sources/Vorssaint/Services/Recorder/RecorderWriter.swift
-        Sources/Vorssaint/Services/Recorder/RecorderCaptureEngine.swift
-        Sources/Vorssaint/Core/RecorderExportStrings.swift
-        Sources/Vorssaint/Core/RecorderExportFormatStrings.swift
-        Sources/Vorssaint/Services/Recorder/RecorderComposer.swift
-        Sources/Vorssaint/Services/Recorder/RecorderComposerPlan.swift
-        Sources/Vorssaint/Services/Recorder/RecorderCursorSprite.swift
-        Sources/Vorssaint/Services/Recorder/RecorderTextRenderer.swift
-        Sources/Vorssaint/Services/Recorder/RecorderImageRenderer.swift
-        Sources/Vorssaint/Services/Recorder/RecorderExporter.swift
-        Sources/Vorssaint/Services/Recorder/RecorderGIFClipboard.swift
-        Sources/Vorssaint/Services/Recorder/RecorderGIFWriter.swift
-        Sources/Vorssaint/Services/Recorder/RecorderFastGIFWriter.swift
-        Sources/Vorssaint/Services/Recorder/RecorderGIFWorkspace.swift
-        Sources/Vorssaint/Services/Recorder/RecorderComposition.swift
-        Sources/Vorssaint/Services/Recorder/RecordingSharingSupport.swift
-        Sources/Vorssaint/Services/PrivateFileStore.swift
-        Sources/Vorssaint/Services/Recorder/RecorderTakeStore.swift
-        Sources/Vorssaint/Services/Recorder/RecorderPresetImageStore.swift
-        Sources/Vorssaint/Services/Recorder/RecorderMotion.swift
-        Sources/Vorssaint/Services/Recorder/RecorderPointerTrack.swift
-        Sources/Vorssaint/Services/Recorder/RecorderTypingTrack.swift
-        Sources/Vorssaint/Services/Recorder/RecorderTimeline.swift
-        Sources/Vorssaint/Services/Recorder/RecorderTextOverlay.swift
-        Sources/Vorssaint/Services/Recorder/RecorderImageOverlay.swift
-        Sources/Vorssaint/Services/Recorder/RecorderBlurRegion.swift
-        Sources/Vorssaint/Services/Recorder/RecorderEditDocument.swift
-        Sources/Vorssaint/Core/AppInfo.swift
-        Sources/Vorssaint/Core/GlobalShortcut.swift
-        Sources/Vorssaint/Core/SymbolicHotKeys.swift
-        Sources/Vorssaint/Services/SystemShortcutTakeoverSupport.swift
-        Sources/Vorssaint/Core/Localization.swift
-        Sources/Vorssaint/Core/Localizations/Strings+*.swift
-        Sources/Vorssaint/Core/FeatureStrings.swift
-        Sources/Vorssaint/Core/KillProcessStrings.swift
-        Sources/Vorssaint/Core/PortManagerStrings.swift
-        Sources/Vorssaint/Core/WhatsAppDownloadStrings.swift
-        Sources/Vorssaint/Core/WhatsAppOrganizerStrings.swift
-        Sources/Vorssaint/Core/ReleaseNotes.swift
-        Sources/Vorssaint/Core/ReleaseDigest.swift
-        Sources/Vorssaint/Core/ReleaseChangeAliases.swift
-        Sources/Vorssaint/Core/WhatsNewStrings.swift
-        Sources/Vorssaint/Core/URLCleaning.swift
-        Sources/Vorssaint/Services/URLCleanerLinkMetadata.swift
-        Sources/Vorssaint/Services/GeneralPasteboardAccess.swift
-        Sources/Vorssaint/Services/Clipboard/ClipboardHistoryWrite.swift
-        Sources/Vorssaint/Services/Audio/AirPlayRouteManager.swift
-        Sources/Vorssaint/Services/Audio/MixerRoutingSupport.swift
-        Sources/Vorssaint/Services/Audio/MusicLaunchSupport.swift
-        Sources/Vorssaint/Services/Bluetooth/BluetoothSleepSupport.swift
-        Sources/Vorssaint/UI/MenuPanel/MixerPercentNativeTextField.swift
-        Sources/Vorssaint/UI/MenuPanel/MixerAppDragSource.swift
-        Sources/Vorssaint/Services/Audio/BoostLimiter.swift
-        Sources/Vorssaint/Services/Audio/MixerRender.swift
-        Sources/Vorssaint/Services/Audio/PreciseVolumeRollerSupport.swift
-        Sources/Vorssaint/Services/DockPreview/DockPreviewSupport.swift
-        Sources/Vorssaint/Services/DockPreview/DockAutohideHold.swift
-        Sources/Vorssaint/Services/SpacesOrder/SpacesOrderHold.swift
-        Sources/Vorssaint/Services/Homebrew/HomebrewSupport.swift
-        Sources/Vorssaint/Services/Homebrew/HomebrewEnvironment.swift
-        Sources/Vorssaint/Services/Homebrew/HomebrewManager.swift
-        Sources/Vorssaint/UI/MenuPanel/PanelHomebrewFilterPicker.swift
-        Sources/Vorssaint/UI/HomebrewOperationStatusView.swift
-        Sources/Vorssaint/Services/AppUpdates/AppUpdatesSupport.swift
-        Sources/Vorssaint/Services/AppUpdates/AppUpdateFeedSupport.swift
-        Sources/Vorssaint/Core/AppUpdateStrings.swift
-        Sources/Vorssaint/Core/DiskImageInstallerStrings.swift
-        Sources/Vorssaint/Services/DiskImageInstaller/DiskImageInstallerSupport.swift
-        Sources/Vorssaint/UI/NonModalAlert.swift
-        Sources/Vorssaint/Services/Clipboard/ClipboardHistorySupport.swift
-        Sources/Vorssaint/Services/ThumbnailCache.swift
-        Sources/Vorssaint/Core/ColorValue.swift
-        Sources/Vorssaint/Services/Clipboard/ClipboardAutoClearSupport.swift
-        Sources/Vorssaint/Services/AutoQuit/AutoQuitSupport.swift
-        Sources/Vorssaint/Core/AutoQuitDockAppsStrings.swift
-        Sources/Vorssaint/Services/Shelf/ShelfSupport.swift
-        Sources/Vorssaint/Services/Shelf/ShelfFilePromiseTransfer.swift
-        Sources/Vorssaint/Core/ShelfPromiseDeliveryStrings.swift
-        Sources/Vorssaint/Services/Finder/FinderRenameSupport.swift
-        Sources/Vorssaint/Services/Update/UpdateInstallerSupport.swift
-        Sources/Vorssaint/Services/Update/UpdateServiceSupport.swift
-        Sources/Vorssaint/Services/InstalledApps.swift
-        Sources/Vorssaint/Services/LaunchAtLoginSupport.swift
-        Sources/Vorssaint/UI/Settings/SettingsSearchSupport.swift
-        Sources/Vorssaint/UI/Settings/SettingsSidebarSupport.swift
-        Sources/Vorssaint/UI/Settings/FeatureVisibilitySupport.swift
-        Sources/Vorssaint/UI/Onboarding/WhatsNewSupport.swift
-        Sources/Vorssaint/UI/Settings/SettingsWindow.swift
-        Sources/Vorssaint/Core/SettingsNavigationStrings.swift
-        Sources/Vorssaint/Core/SettingsCatalogStrings.swift
-        Sources/Vorssaint/Core/CaptureCatalogStrings.swift
-        Sources/Vorssaint/Core/CatalogAppStrings.swift
-        Sources/Vorssaint/Core/SettingsOptionStrings.swift
-        Sources/Vorssaint/Core/LaunchSettingsStrings.swift
-        Sources/Vorssaint/Core/WindowsInputStrings.swift
-        Sources/Vorssaint/App/MenuBarSpacingSupport.swift
-        Sources/Vorssaint/App/MenuBarAllowanceSupport.swift
-        Sources/Vorssaint/App/ReopenRequestSupport.swift
-        Sources/Vorssaint/App/StatusItemAnchorSupport.swift
-        Sources/Vorssaint/Services/DockClick/DockClickSupport.swift
-        Sources/Vorssaint/Services/Finder/CutPasteProgressSupport.swift
-        Sources/Vorssaint/Services/Finder/CutPastePrivilegeSupport.swift
-        Sources/Vorssaint/Services/Finder/FinderCutPasteKeySupport.swift
-        Sources/Vorssaint/Services/Finder/FinderPasteImageSupport.swift
-        Sources/Vorssaint/Services/MiddleClick/MiddleClickSupport.swift
-        Sources/Vorssaint/Services/MouseNavigation/MouseNavigationSupport.swift
-        Sources/Vorssaint/Services/MouseNavigation/MouseNavigationKeys.swift
-        Sources/Vorssaint/Services/MouseButtons/MouseButtonShortcutSupport.swift
-        Sources/Vorssaint/Services/MouseButtons/MouseSpacesGestureSupport.swift
-        Sources/Vorssaint/Services/MouseClickDebounce/MouseClickDebounceSupport.swift
-        Sources/Vorssaint/Services/MouseExceptions/MouseAppExceptionSupport.swift
-        Sources/Vorssaint/Services/MouseExceptions/MouseAppExceptions.swift
-        Sources/Vorssaint/Services/WindowServerSupport.swift
-        Sources/Vorssaint/Services/WindowMaximizerSupport.swift
-        Sources/Vorssaint/Core/MouseButtonStrings.swift
-        Sources/Vorssaint/Core/MouseClickDebounceStrings.swift
-        Sources/Vorssaint/Core/MouseExceptionStrings.swift
-        Sources/Vorssaint/Core/ClipboardIgnoredAppsStrings.swift
-        Sources/Vorssaint/Core/ClipboardRetentionStrings.swift
-        Sources/Vorssaint/Core/WindowLayoutIgnoredAppsStrings.swift
-        Sources/Vorssaint/Services/WindowLayout/WindowLayoutIgnoredApps.swift
-        Sources/Vorssaint/Core/WindowPreviewExclusionStrings.swift
-        Sources/Vorssaint/Core/WindowMaximizerExclusionStrings.swift
-        Sources/Vorssaint/Core/DiskExclusionStrings.swift
-        Sources/Vorssaint/Core/SwitcherAppRulesStrings.swift
-        Sources/Vorssaint/Services/QuickTools/QuickToolsSupport.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarSupport.swift
-        Sources/Vorssaint/UI/Settings/Catalog/Tool.swift
-        Sources/Vorssaint/UI/Settings/Catalog/ToolUsage.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarPreferences.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarUnitCatalog.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarExpressions.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarCalculator.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarColors.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarEmoji.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarLinks.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarDates.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarRowShortcuts.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarSystemSettingsSupport.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarFileSearchSupport.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarQueryMemory.swift
-        Sources/Vorssaint/Services/CommandBar/CommandBarAppearTransition.swift
-        Sources/Vorssaint/Services/SpotlightNamesSupport.swift
-        Sources/Vorssaint/Services/QuickTools/MicMuteSupport.swift
-        Sources/Vorssaint/Services/QuickTools/QuickTogglesSupport.swift
-        Sources/Vorssaint/Services/QuickTools/ScreenshotCapturePolicy.swift
-        Sources/Vorssaint/Services/QuickTools/ScreenshotSupport.swift
-        Sources/Vorssaint/Services/QuickTools/ScreenshotCanvasSupport.swift
-        Sources/Vorssaint/Services/QuickTools/ScreenshotImageImport.swift
-        Sources/Vorssaint/Services/Media/MediaImageProcessing.swift
-        Sources/Vorssaint/Services/QuickTools/ScreenshotImageFile.swift
-        Sources/Vorssaint/UI/Settings/MonitorToken.swift
-        Sources/Vorssaint/Services/QuickTools/ScreenshotRenderer.swift
-        Sources/Vorssaint/Services/QuickTools/ScreenshotImageLayerRendering.swift
-        Sources/Vorssaint/Services/QuickTools/RecentCaptureStore.swift
-        Sources/Vorssaint/Services/QuickTools/ScreenshotSharingSupport.swift
-        Sources/Vorssaint/Services/QuickTools/WindowActivationPolicy.swift
-        Sources/Vorssaint/Services/KeyboardDebounce/KeyboardDebounceSupport.swift
-        Sources/Vorssaint/Services/SuperKey/SuperKeySupport.swift
-        Sources/Vorssaint/Services/SuperKey/SuperKeyMappingGuard.swift
-        Sources/Vorssaint/Core/SuperKeyStrings.swift
-        Sources/Vorssaint/Core/InputSourceSelection.swift
-        Sources/Vorssaint/Services/SessionActivity.swift
-        Sources/Vorssaint/Services/SessionActivitySupport.swift
-        Sources/Vorssaint/Services/EventTimestamp.swift
-        Sources/Vorssaint/Services/OwnKeyEvent.swift
-        Sources/Vorssaint/Services/ScrollWheelSupport.swift
-        Sources/Vorssaint/Services/HorizontalWheelScrolling.swift
-        Sources/Vorssaint/UI/DragSelectionWheel.swift
-        Sources/Vorssaint/Services/SmoothScrollSupport.swift
-        Sources/Vorssaint/Services/MouseAcceleration/MouseAccelerationSupport.swift
-        Sources/Vorssaint/Services/FocusFollowsMouse/FocusFollowsMouseSupport.swift
-        Sources/Vorssaint/Services/AssistiveKeyboard.swift
-        Sources/Vorssaint/Services/Switcher/SwitcherModels.swift
-        Sources/Vorssaint/Services/Switcher/WindowServerCaptureQueue.swift
-        Sources/Vorssaint/Services/Switcher/SwitcherSupport.swift
-        Sources/Vorssaint/Services/Switcher/SwitcherExclusiveFullscreenWatch.swift
-        Sources/Vorssaint/Services/Switcher/SpaceHopSupport.swift
-        Sources/Vorssaint/Services/Switcher/WindowUseOrder.swift
-        Sources/Vorssaint/Services/Switcher/SwitcherFocusBurst.swift
-        Sources/Vorssaint/Services/Switcher/WindowEnumeratorAccessibilityPrefetch.swift
-        Sources/Vorssaint/Services/Metrics/MetricFormat.swift
-        Sources/Vorssaint/Services/Metrics/VMStatisticsDecoder.swift
-        Sources/Vorssaint/Services/KeepAwakeAutomationSupport.swift
-        Sources/Vorssaint/Services/SudoersSupport.swift
-        Sources/Vorssaint/Services/Metrics/BatteryTimeSupport.swift
-        Sources/Vorssaint/Services/Metrics/BatteryPowerSupport.swift
-        Sources/Vorssaint/Services/BoundedProcessRunner.swift
-        Sources/Vorssaint/Services/DetachedProcess.swift
-        Sources/Vorssaint/Services/ShellSupport.swift
-        Sources/Vorssaint/Services/PortManager/PortManagerSupport.swift
-        Sources/Vorssaint/Services/Metrics/NetworkProcessSupport.swift
-        Sources/Vorssaint/Services/Metrics/NetworkSampler.swift
-        Sources/Vorssaint/Services/Metrics/NetworkAddressService.swift
-        Sources/Vorssaint/Services/Metrics/SpeedTest.swift
-        Sources/Vorssaint/Services/Metrics/PeripheralBatterySampler.swift
-        Sources/Vorssaint/Services/Metrics/PeripheralBatterySupport.swift
-        Sources/Vorssaint/Services/Metrics/DiskSupport.swift
-        Sources/Vorssaint/Services/Metrics/MonitorSamplingPolicy.swift
-        Sources/Vorssaint/Services/Metrics/USBDeviceSampler.swift
-        Sources/Vorssaint/Services/Metrics/CPUCoreSampler.swift
-        Sources/Vorssaint/Services/Metrics/MaxCapacityProbe.swift
-        Sources/Vorssaint/Services/Metrics/TemperatureSensorSelector.swift
-        Sources/Vorssaint/Services/Metrics/SustainedAlertGate.swift
-        Sources/Vorssaint/Services/WindowLayout/WindowLayoutSupport.swift
-        Sources/Vorssaint/Services/WindowLayout/WindowStageManagerSupport.swift
-        Sources/Vorssaint/Core/WindowStageManagerStrings.swift
-        Sources/Vorssaint/Core/WindowEdgeSnapRestoreStrings.swift
-        Sources/Vorssaint/Services/WindowLayout/WindowGestureSupport.swift
-        Sources/Vorssaint/Core/WindowDirectionalStrings.swift
-        Sources/Vorssaint/Core/PointerDisplayStrings.swift
-        Sources/Vorssaint/Core/GraphScaleStrings.swift
-        Sources/Vorssaint/Core/NotchLowBatteryStrings.swift
-        Sources/Vorssaint/Services/CleaningMode/CleaningUnlockCounter.swift
-        Sources/Vorssaint/Services/CleaningMode/CleaningMouseReleaseGate.swift
-        Sources/Vorssaint/Services/Display/ExtraBrightnessSupport.swift
-        Sources/Vorssaint/Services/Display/BrightnessSupport.swift
-        Sources/Vorssaint/Services/Display/MonitorVolumeKeySettings.swift
-        Sources/Vorssaint/Services/Display/LidDimmingSupport.swift
-        Sources/Vorssaint/Services/Cleaner/CleanerSupport.swift
-        Sources/Vorssaint/Services/Cleaner/CleanerPolicy.swift
-        Sources/Vorssaint/Services/Cleaner/CleanerSchedule.swift
-        Sources/Vorssaint/Services/Uninstall/UninstallerSupport.swift
-        Sources/Vorssaint/Services/ManagedDownloads/WhatsAppDownloadSupport.swift
-        Sources/Vorssaint/Core/SecureInputSupport.swift
+        Sources/Aurel/Services/Finder/FinderNewFileCreator.swift
+        Sources/Aurel/Core/CommandBarStrings.swift
+        Sources/Aurel/Services/CommandBar/CommandBarPrimaryAction.swift
+        Sources/Aurel/Core/FeedbackStrings.swift
+        Sources/Aurel/Core/RadialMenuStrings.swift
+        Sources/Aurel/Core/MenuBarAppearanceStrings.swift
+        Sources/Aurel/Core/AppAppearance.swift
+        Sources/Aurel/Core/AppearanceStrings.swift
+        Sources/Aurel/Core/GeneralSettingsStrings.swift
+        Sources/Aurel/Core/SettingsPageStrings.swift
+        Sources/Aurel/Core/BatteryTimeStrings.swift
+        Sources/Aurel/Core/CPUCoreStrings.swift
+        Sources/Aurel/Core/MonitorLayoutStrings.swift
+        Sources/Aurel/Core/KeepAwakeStrings.swift
+        Sources/Aurel/Core/KeepAwakeHUDStrings.swift
+        Sources/Aurel/Core/LowPowerStrings.swift
+        Sources/Aurel/Core/SystemHUDStrings.swift
+        Sources/Aurel/Core/PanelHelpStrings.swift
+        Sources/Aurel/Core/OnePlusBudsStrings.swift
+        Sources/Aurel/Core/BluetoothSleepStrings.swift
+        Sources/Aurel/Core/PermissionGuideStrings.swift
+        Sources/Aurel/Core/FanControlStrings.swift
+        Sources/Aurel/Core/ConnectedDevicesStrings.swift
+        Sources/Aurel/Services/FanControl/FanControlSupport.swift
+        Sources/Aurel/Services/FanControl/FanControlResumeSupport.swift
+        Sources/Aurel/Services/Snippets/TextSnippetSupport.swift
+        Sources/Aurel/Services/RadialMenu/RadialMenuSupport.swift
+        Sources/Aurel/Services/QuickTools/ScratchpadSupport.swift
+        Sources/Aurel/Services/QuickTools/ScratchpadStore.swift
+        Sources/Aurel/Services/KillProcess/KillProcessSupport.swift
+        Sources/Aurel/Services/Recorder/RecorderSupport.swift
+        Sources/Aurel/Services/Recorder/RecorderSampleTiming.swift
+        Sources/Aurel/Services/Recorder/RecorderWriter.swift
+        Sources/Aurel/Services/Recorder/RecorderCaptureEngine.swift
+        Sources/Aurel/Core/RecorderExportStrings.swift
+        Sources/Aurel/Core/RecorderExportFormatStrings.swift
+        Sources/Aurel/Services/Recorder/RecorderComposer.swift
+        Sources/Aurel/Services/Recorder/RecorderComposerPlan.swift
+        Sources/Aurel/Services/Recorder/RecorderCursorSprite.swift
+        Sources/Aurel/Services/Recorder/RecorderTextRenderer.swift
+        Sources/Aurel/Services/Recorder/RecorderImageRenderer.swift
+        Sources/Aurel/Services/Recorder/RecorderExporter.swift
+        Sources/Aurel/Services/Recorder/RecorderGIFClipboard.swift
+        Sources/Aurel/Services/Recorder/RecorderGIFWriter.swift
+        Sources/Aurel/Services/Recorder/RecorderFastGIFWriter.swift
+        Sources/Aurel/Services/Recorder/RecorderGIFWorkspace.swift
+        Sources/Aurel/Services/Recorder/RecorderComposition.swift
+        Sources/Aurel/Services/Recorder/RecordingSharingSupport.swift
+        Sources/Aurel/Services/PrivateFileStore.swift
+        Sources/Aurel/Services/Recorder/RecorderTakeStore.swift
+        Sources/Aurel/Services/Recorder/RecorderPresetImageStore.swift
+        Sources/Aurel/Services/Recorder/RecorderMotion.swift
+        Sources/Aurel/Services/Recorder/RecorderPointerTrack.swift
+        Sources/Aurel/Services/Recorder/RecorderTypingTrack.swift
+        Sources/Aurel/Services/Recorder/RecorderTimeline.swift
+        Sources/Aurel/Services/Recorder/RecorderTextOverlay.swift
+        Sources/Aurel/Services/Recorder/RecorderImageOverlay.swift
+        Sources/Aurel/Services/Recorder/RecorderBlurRegion.swift
+        Sources/Aurel/Services/Recorder/RecorderEditDocument.swift
+        Sources/Aurel/Core/AppInfo.swift
+        Sources/Aurel/Core/GlobalShortcut.swift
+        Sources/Aurel/Core/SymbolicHotKeys.swift
+        Sources/Aurel/Services/SystemShortcutTakeoverSupport.swift
+        Sources/Aurel/Core/Localization.swift
+        Sources/Aurel/Core/Localizations/Strings+*.swift
+        Sources/Aurel/Core/FeatureStrings.swift
+        Sources/Aurel/Core/KillProcessStrings.swift
+        Sources/Aurel/Core/PortManagerStrings.swift
+        Sources/Aurel/Core/WhatsAppDownloadStrings.swift
+        Sources/Aurel/Core/WhatsAppOrganizerStrings.swift
+        Sources/Aurel/Core/ReleaseNotes.swift
+        Sources/Aurel/Core/ReleaseDigest.swift
+        Sources/Aurel/Core/ReleaseChangeAliases.swift
+        Sources/Aurel/Core/WhatsNewStrings.swift
+        Sources/Aurel/Core/URLCleaning.swift
+        Sources/Aurel/Services/URLCleanerLinkMetadata.swift
+        Sources/Aurel/Services/GeneralPasteboardAccess.swift
+        Sources/Aurel/Services/Clipboard/ClipboardHistoryWrite.swift
+        Sources/Aurel/Services/Audio/AirPlayRouteManager.swift
+        Sources/Aurel/Services/Audio/MixerRoutingSupport.swift
+        Sources/Aurel/Services/Audio/MusicLaunchSupport.swift
+        Sources/Aurel/Services/Bluetooth/BluetoothSleepSupport.swift
+        Sources/Aurel/UI/MenuPanel/MixerPercentNativeTextField.swift
+        Sources/Aurel/UI/MenuPanel/MixerAppDragSource.swift
+        Sources/Aurel/Services/Audio/BoostLimiter.swift
+        Sources/Aurel/Services/Audio/MixerRender.swift
+        Sources/Aurel/Services/Audio/PreciseVolumeRollerSupport.swift
+        Sources/Aurel/Services/DockPreview/DockPreviewSupport.swift
+        Sources/Aurel/Services/DockPreview/DockAutohideHold.swift
+        Sources/Aurel/Services/SpacesOrder/SpacesOrderHold.swift
+        Sources/Aurel/Services/Homebrew/HomebrewSupport.swift
+        Sources/Aurel/Services/Homebrew/HomebrewEnvironment.swift
+        Sources/Aurel/Services/Homebrew/HomebrewManager.swift
+        Sources/Aurel/UI/MenuPanel/PanelHomebrewFilterPicker.swift
+        Sources/Aurel/UI/HomebrewOperationStatusView.swift
+        Sources/Aurel/Services/AppUpdates/AppUpdatesSupport.swift
+        Sources/Aurel/Services/AppUpdates/AppUpdateFeedSupport.swift
+        Sources/Aurel/Core/AppUpdateStrings.swift
+        Sources/Aurel/Core/DiskImageInstallerStrings.swift
+        Sources/Aurel/Services/DiskImageInstaller/DiskImageInstallerSupport.swift
+        Sources/Aurel/UI/NonModalAlert.swift
+        Sources/Aurel/Services/Clipboard/ClipboardHistorySupport.swift
+        Sources/Aurel/Services/ThumbnailCache.swift
+        Sources/Aurel/Core/ColorValue.swift
+        Sources/Aurel/Services/Clipboard/ClipboardAutoClearSupport.swift
+        Sources/Aurel/Services/AutoQuit/AutoQuitSupport.swift
+        Sources/Aurel/Core/AutoQuitDockAppsStrings.swift
+        Sources/Aurel/Services/Shelf/ShelfSupport.swift
+        Sources/Aurel/Services/Shelf/ShelfFilePromiseTransfer.swift
+        Sources/Aurel/Core/ShelfPromiseDeliveryStrings.swift
+        Sources/Aurel/Services/Finder/FinderRenameSupport.swift
+        Sources/Aurel/Services/Update/UpdateInstallerSupport.swift
+        Sources/Aurel/Services/Update/UpdateServiceSupport.swift
+        Sources/Aurel/Services/InstalledApps.swift
+        Sources/Aurel/Services/LaunchAtLoginSupport.swift
+        Sources/Aurel/UI/Settings/SettingsSearchSupport.swift
+        Sources/Aurel/UI/Settings/SettingsSidebarSupport.swift
+        Sources/Aurel/UI/Settings/FeatureVisibilitySupport.swift
+        Sources/Aurel/UI/Onboarding/WhatsNewSupport.swift
+        Sources/Aurel/UI/Settings/SettingsWindow.swift
+        Sources/Aurel/Core/SettingsNavigationStrings.swift
+        Sources/Aurel/Core/SettingsCatalogStrings.swift
+        Sources/Aurel/Core/CaptureCatalogStrings.swift
+        Sources/Aurel/Core/CatalogAppStrings.swift
+        Sources/Aurel/Core/SettingsOptionStrings.swift
+        Sources/Aurel/Core/LaunchSettingsStrings.swift
+        Sources/Aurel/Core/WindowsInputStrings.swift
+        Sources/Aurel/App/MenuBarSpacingSupport.swift
+        Sources/Aurel/App/MenuBarAllowanceSupport.swift
+        Sources/Aurel/App/ReopenRequestSupport.swift
+        Sources/Aurel/App/StatusItemAnchorSupport.swift
+        Sources/Aurel/Services/DockClick/DockClickSupport.swift
+        Sources/Aurel/Services/Finder/CutPasteProgressSupport.swift
+        Sources/Aurel/Services/Finder/CutPastePrivilegeSupport.swift
+        Sources/Aurel/Services/Finder/FinderCutPasteKeySupport.swift
+        Sources/Aurel/Services/Finder/FinderPasteImageSupport.swift
+        Sources/Aurel/Services/MiddleClick/MiddleClickSupport.swift
+        Sources/Aurel/Services/MouseNavigation/MouseNavigationSupport.swift
+        Sources/Aurel/Services/MouseNavigation/MouseNavigationKeys.swift
+        Sources/Aurel/Services/MouseButtons/MouseButtonShortcutSupport.swift
+        Sources/Aurel/Services/MouseButtons/MouseSpacesGestureSupport.swift
+        Sources/Aurel/Services/MouseClickDebounce/MouseClickDebounceSupport.swift
+        Sources/Aurel/Services/MouseExceptions/MouseAppExceptionSupport.swift
+        Sources/Aurel/Services/MouseExceptions/MouseAppExceptions.swift
+        Sources/Aurel/Services/WindowServerSupport.swift
+        Sources/Aurel/Services/WindowMaximizerSupport.swift
+        Sources/Aurel/Core/MouseButtonStrings.swift
+        Sources/Aurel/Core/MouseClickDebounceStrings.swift
+        Sources/Aurel/Core/MouseExceptionStrings.swift
+        Sources/Aurel/Core/ClipboardIgnoredAppsStrings.swift
+        Sources/Aurel/Core/ClipboardRetentionStrings.swift
+        Sources/Aurel/Core/WindowLayoutIgnoredAppsStrings.swift
+        Sources/Aurel/Services/WindowLayout/WindowLayoutIgnoredApps.swift
+        Sources/Aurel/Core/WindowPreviewExclusionStrings.swift
+        Sources/Aurel/Core/WindowMaximizerExclusionStrings.swift
+        Sources/Aurel/Core/DiskExclusionStrings.swift
+        Sources/Aurel/Core/SwitcherAppRulesStrings.swift
+        Sources/Aurel/Services/QuickTools/QuickToolsSupport.swift
+        Sources/Aurel/Services/CommandBar/CommandBarSupport.swift
+        Sources/Aurel/UI/Settings/Catalog/Tool.swift
+        Sources/Aurel/UI/Settings/Catalog/ToolUsage.swift
+        Sources/Aurel/Services/CommandBar/CommandBarPreferences.swift
+        Sources/Aurel/Services/CommandBar/CommandBarUnitCatalog.swift
+        Sources/Aurel/Services/CommandBar/CommandBarExpressions.swift
+        Sources/Aurel/Services/CommandBar/CommandBarCalculator.swift
+        Sources/Aurel/Services/CommandBar/CommandBarColors.swift
+        Sources/Aurel/Services/CommandBar/CommandBarEmoji.swift
+        Sources/Aurel/Services/CommandBar/CommandBarLinks.swift
+        Sources/Aurel/Services/CommandBar/CommandBarDates.swift
+        Sources/Aurel/Services/CommandBar/CommandBarRowShortcuts.swift
+        Sources/Aurel/Services/CommandBar/CommandBarSystemSettingsSupport.swift
+        Sources/Aurel/Services/CommandBar/CommandBarFileSearchSupport.swift
+        Sources/Aurel/Services/CommandBar/CommandBarQueryMemory.swift
+        Sources/Aurel/Services/CommandBar/CommandBarAppearTransition.swift
+        Sources/Aurel/Services/SpotlightNamesSupport.swift
+        Sources/Aurel/Services/QuickTools/MicMuteSupport.swift
+        Sources/Aurel/Services/QuickTools/QuickTogglesSupport.swift
+        Sources/Aurel/Services/QuickTools/ScreenshotCapturePolicy.swift
+        Sources/Aurel/Services/QuickTools/ScreenshotSupport.swift
+        Sources/Aurel/Services/QuickTools/ScreenshotCanvasSupport.swift
+        Sources/Aurel/Services/QuickTools/ScreenshotImageImport.swift
+        Sources/Aurel/Services/Media/MediaImageProcessing.swift
+        Sources/Aurel/Services/QuickTools/ScreenshotImageFile.swift
+        Sources/Aurel/UI/Settings/MonitorToken.swift
+        Sources/Aurel/Services/QuickTools/ScreenshotRenderer.swift
+        Sources/Aurel/Services/QuickTools/ScreenshotImageLayerRendering.swift
+        Sources/Aurel/Services/QuickTools/RecentCaptureStore.swift
+        Sources/Aurel/Services/QuickTools/ScreenshotSharingSupport.swift
+        Sources/Aurel/Services/QuickTools/WindowActivationPolicy.swift
+        Sources/Aurel/Services/KeyboardDebounce/KeyboardDebounceSupport.swift
+        Sources/Aurel/Services/SuperKey/SuperKeySupport.swift
+        Sources/Aurel/Services/SuperKey/SuperKeyMappingGuard.swift
+        Sources/Aurel/Core/SuperKeyStrings.swift
+        Sources/Aurel/Core/InputSourceSelection.swift
+        Sources/Aurel/Services/SessionActivity.swift
+        Sources/Aurel/Services/SessionActivitySupport.swift
+        Sources/Aurel/Services/EventTimestamp.swift
+        Sources/Aurel/Services/OwnKeyEvent.swift
+        Sources/Aurel/Services/ScrollWheelSupport.swift
+        Sources/Aurel/Services/HorizontalWheelScrolling.swift
+        Sources/Aurel/UI/DragSelectionWheel.swift
+        Sources/Aurel/Services/SmoothScrollSupport.swift
+        Sources/Aurel/Services/MouseAcceleration/MouseAccelerationSupport.swift
+        Sources/Aurel/Services/FocusFollowsMouse/FocusFollowsMouseSupport.swift
+        Sources/Aurel/Services/AssistiveKeyboard.swift
+        Sources/Aurel/Services/Switcher/SwitcherModels.swift
+        Sources/Aurel/Services/Switcher/WindowServerCaptureQueue.swift
+        Sources/Aurel/Services/Switcher/SwitcherSupport.swift
+        Sources/Aurel/Services/Switcher/SwitcherExclusiveFullscreenWatch.swift
+        Sources/Aurel/Services/Switcher/SpaceHopSupport.swift
+        Sources/Aurel/Services/Switcher/WindowUseOrder.swift
+        Sources/Aurel/Services/Switcher/SwitcherFocusBurst.swift
+        Sources/Aurel/Services/Switcher/WindowEnumeratorAccessibilityPrefetch.swift
+        Sources/Aurel/Services/Metrics/MetricFormat.swift
+        Sources/Aurel/Services/Metrics/VMStatisticsDecoder.swift
+        Sources/Aurel/Services/KeepAwakeAutomationSupport.swift
+        Sources/Aurel/Services/SudoersSupport.swift
+        Sources/Aurel/Services/Metrics/BatteryTimeSupport.swift
+        Sources/Aurel/Services/Metrics/BatteryPowerSupport.swift
+        Sources/Aurel/Services/BoundedProcessRunner.swift
+        Sources/Aurel/Services/DetachedProcess.swift
+        Sources/Aurel/Services/ShellSupport.swift
+        Sources/Aurel/Services/PortManager/PortManagerSupport.swift
+        Sources/Aurel/Services/Metrics/NetworkProcessSupport.swift
+        Sources/Aurel/Services/Metrics/NetworkSampler.swift
+        Sources/Aurel/Services/Metrics/NetworkAddressService.swift
+        Sources/Aurel/Services/Metrics/SpeedTest.swift
+        Sources/Aurel/Services/Metrics/PeripheralBatterySampler.swift
+        Sources/Aurel/Services/Metrics/PeripheralBatterySupport.swift
+        Sources/Aurel/Services/Metrics/DiskSupport.swift
+        Sources/Aurel/Services/Metrics/MonitorSamplingPolicy.swift
+        Sources/Aurel/Services/Metrics/USBDeviceSampler.swift
+        Sources/Aurel/Services/Metrics/CPUCoreSampler.swift
+        Sources/Aurel/Services/Metrics/MaxCapacityProbe.swift
+        Sources/Aurel/Services/Metrics/TemperatureSensorSelector.swift
+        Sources/Aurel/Services/Metrics/SustainedAlertGate.swift
+        Sources/Aurel/Services/WindowLayout/WindowLayoutSupport.swift
+        Sources/Aurel/Services/WindowLayout/WindowStageManagerSupport.swift
+        Sources/Aurel/Core/WindowStageManagerStrings.swift
+        Sources/Aurel/Core/WindowEdgeSnapRestoreStrings.swift
+        Sources/Aurel/Services/WindowLayout/WindowGestureSupport.swift
+        Sources/Aurel/Core/WindowDirectionalStrings.swift
+        Sources/Aurel/Core/PointerDisplayStrings.swift
+        Sources/Aurel/Core/GraphScaleStrings.swift
+        Sources/Aurel/Core/NotchLowBatteryStrings.swift
+        Sources/Aurel/Services/CleaningMode/CleaningUnlockCounter.swift
+        Sources/Aurel/Services/CleaningMode/CleaningMouseReleaseGate.swift
+        Sources/Aurel/Services/Display/ExtraBrightnessSupport.swift
+        Sources/Aurel/Services/Display/BrightnessSupport.swift
+        Sources/Aurel/Services/Display/MonitorVolumeKeySettings.swift
+        Sources/Aurel/Services/Display/LidDimmingSupport.swift
+        Sources/Aurel/Services/Cleaner/CleanerSupport.swift
+        Sources/Aurel/Services/Cleaner/CleanerPolicy.swift
+        Sources/Aurel/Services/Cleaner/CleanerSchedule.swift
+        Sources/Aurel/Services/Uninstall/UninstallerSupport.swift
+        Sources/Aurel/Services/ManagedDownloads/WhatsAppDownloadSupport.swift
+        Sources/Aurel/Core/SecureInputSupport.swift
         Tests/*.swift
         build/generated-tests/*.swift
     )
@@ -669,7 +669,7 @@ if (( TEST )); then
     write_swift_output_file_map "$TEST_OUTPUT_FILE_MAP" "$TEST_OBJECT_DIR" "${TEST_SOURCES[@]}"
     echo "▸ Building & running tests against $(basename "$SDK")…"
     swiftc -Onone -incremental -enable-batch-mode -j "$(sysctl -n hw.logicalcpu)" \
-        -module-name VorssaintTests -output-file-map "$TEST_OUTPUT_FILE_MAP" \
+        -module-name AurelTests -output-file-map "$TEST_OUTPUT_FILE_MAP" \
         -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" \
         "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" \
         "${CORE_AUDIO_TAP_FLAGS[@]}" "${GIF_CODEC_FLAGS[@]}" \
@@ -687,7 +687,7 @@ if (( TEST )); then
 fi
 
 echo "▸ Compiling ($BUILD_CONFIGURATION) against $(basename "$SDK")…"
-APP_SOURCES=(Sources/Vorssaint/**/*.swift)
+APP_SOURCES=(Sources/Aurel/**/*.swift)
 if (( ! DEV )); then
     # A release starts from an empty build directory, so nothing an earlier
     # build left behind (an old icon catalog, a staged bundle) can reach it.
@@ -715,30 +715,30 @@ echo "▸ Compiling Finder New File extension…"
 swiftc -O -parse-as-library -application-extension -emit-executable \
     -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${BUILD_VARIANT_FLAGS[@]}" \
     Sources/FinderNewFileExtension/FinderNewFileExtension.swift \
-    Sources/Vorssaint/Core/FinderNewFileSupport.swift \
-    Sources/Vorssaint/Core/FinderNewFileStrings.swift \
+    Sources/Aurel/Core/FinderNewFileSupport.swift \
+    Sources/Aurel/Core/FinderNewFileStrings.swift \
     -framework AppKit -framework FinderSync -Xlinker -e -Xlinker _NSExtensionMain \
-    -o build/VorssaintFinderNewFile
+    -o build/AurelFinderNewFile
 
 echo "▸ Compiling protected fan helper…"
 swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${BUILD_VARIANT_FLAGS[@]}" \
-    Sources/Vorssaint/Services/FanControl/FanControlSupport.swift \
-    Sources/Vorssaint/Services/FanControl/FanControlXPC.swift \
-    Sources/Vorssaint/Services/SystemMonitor/SMCClient.swift \
-    Sources/Vorssaint/Services/Metrics/TemperatureSensorSelector.swift \
-    Sources/Vorssaint/Services/FanControl/FanControlHardware.swift \
+    Sources/Aurel/Services/FanControl/FanControlSupport.swift \
+    Sources/Aurel/Services/FanControl/FanControlXPC.swift \
+    Sources/Aurel/Services/SystemMonitor/SMCClient.swift \
+    Sources/Aurel/Services/Metrics/TemperatureSensorSelector.swift \
+    Sources/Aurel/Services/FanControl/FanControlHardware.swift \
     Sources/FanControlHelper/main.swift \
     -o "build/$FAN_HELPER_ID"
 "build/$FAN_HELPER_ID" --selftest
 
 echo "▸ Compiling Now Playing adapter…"
 swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" -emit-library \
-    -module-name VorssaintNowPlaying \
+    -module-name AurelNowPlaying \
     Sources/NowPlayingAdapter/NowPlayingAdapter.swift \
     Sources/NowPlayingAdapter/NowPlayingQueue.swift \
     Sources/NowPlayingAdapter/NowPlayingSelection.swift \
-    Sources/Vorssaint/Services/Notch/NotchPlaybackSource.swift \
-    Sources/Vorssaint/Services/Notch/NotchPlaybackCommand.swift \
+    Sources/Aurel/Services/Notch/NotchPlaybackSource.swift \
+    Sources/Aurel/Services/Notch/NotchPlaybackCommand.swift \
     -o "build/$NOW_PLAYING_ADAPTER"
 
 echo "▸ Generating app icon…"
@@ -786,12 +786,12 @@ mkdir -p "$STAGE/Contents/Frameworks"
 cp "build/$NOW_PLAYING_ADAPTER" "$STAGE/Contents/Frameworks/$NOW_PLAYING_ADAPTER"
 cp Resources/now-playing.pl "$STAGE/Contents/Resources/now-playing.pl"
 cp Resources/agent-prices.json "$STAGE/Contents/Resources/agent-prices.json"
-cp Resources/com.vorssaint.utils.fan-control.plist \
+cp Resources/app.aurel.Aurel.fan-control.plist \
     "$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
 cp Resources/Info.plist "$STAGE/Contents/Info.plist"
-FINDER_EXTENSION="$STAGE/Contents/PlugIns/VorssaintFinderNewFile.appex"
+FINDER_EXTENSION="$STAGE/Contents/PlugIns/AurelFinderNewFile.appex"
 mkdir -p "$FINDER_EXTENSION/Contents/MacOS" "$FINDER_EXTENSION/Contents/Resources"
-cp build/VorssaintFinderNewFile "$FINDER_EXTENSION/Contents/MacOS/"
+cp build/AurelFinderNewFile "$FINDER_EXTENSION/Contents/MacOS/"
 cp Resources/FinderNewFileExtension/Info.plist "$FINDER_EXTENSION/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $APP_BUNDLE_ID.finder-new-file" "$FINDER_EXTENSION/Contents/Info.plist"
 for lproj in Resources/FinderNewFileExtension/*.lproj(N); do
@@ -807,21 +807,21 @@ if (( DEV )); then
     # official app, with its own permissions, preferences and login item.
     /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $APP_BUNDLE_ID" "$STAGE/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLName $APP_BUNDLE_ID.finder-new-file" "$STAGE/Contents/Info.plist"
-    /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 vorssaint-dev-new-file" "$STAGE/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 aurel-dev-new-file" "$STAGE/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Set :CFBundleName $APP_NAME" "$STAGE/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $APP_NAME" "$STAGE/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable $EXECUTABLE" "$STAGE/Contents/Info.plist"
     FAN_PLIST="$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
     /usr/libexec/PlistBuddy -c "Set :Label $FAN_HELPER_ID" "$FAN_PLIST"
     /usr/libexec/PlistBuddy -c "Set :BundleProgram Contents/Library/LaunchServices/$FAN_HELPER_ID" "$FAN_PLIST"
-    /usr/libexec/PlistBuddy -c "Delete :MachServices:com.vorssaint.utils.fan-control" "$FAN_PLIST"
+    /usr/libexec/PlistBuddy -c "Delete :MachServices:app.aurel.Aurel.fan-control" "$FAN_PLIST"
     /usr/libexec/PlistBuddy -c "Add :MachServices:$FAN_HELPER_ID bool true" "$FAN_PLIST"
     # Stamp the source commit + build time so the running dev app shows (in About)
     # exactly which code it was compiled from. Lets you verify it matches HEAD before
     # testing, instead of unknowingly running a stale build. Dev-only; never shipped.
     SHA="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
     [[ -n "$(git status --porcelain 2>/dev/null)" ]] && SHA="$SHA-dirty"
-    /usr/libexec/PlistBuddy -c "Add :VorssaintBuildCommit string '$SHA · $(date '+%Y-%m-%d %H:%M')'" "$STAGE/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Add :AurelBuildCommit string '$SHA · $(date '+%Y-%m-%d %H:%M')'" "$STAGE/Contents/Info.plist"
     echo "  stamped dev build: $SHA"
 fi
 FAN_HELPER_VERSION="$(
@@ -832,12 +832,12 @@ FAN_HELPER_VERSION="$(
         | /usr/bin/awk '{print $1}' | /usr/bin/shasum -a 256 \
         | /usr/bin/awk '{print $1}'
 )"
-/usr/libexec/PlistBuddy -c "Add :VorssaintFanControlHelperVersion string '$FAN_HELPER_VERSION'" \
+/usr/libexec/PlistBuddy -c "Add :AurelFanControlHelperVersion string '$FAN_HELPER_VERSION'" \
     "$STAGE/Contents/Info.plist"
 printf 'APPL????' > "$STAGE/Contents/PkgInfo"
 cp build/AppIcon.icns "$STAGE/Contents/Resources/AppIcon.icns"
 cp Sources/RecorderGIFCodec/vendor/cgif/LICENSE "$STAGE/Contents/Resources/cgif-LICENSE.txt"
-cp Sources/Vorssaint/Services/OnePlusBuds/LICENSE-earpods.txt "$STAGE/Contents/Resources/earpods-LICENSE.txt"
+cp Sources/Aurel/Services/OnePlusBuds/LICENSE-earpods.txt "$STAGE/Contents/Resources/earpods-LICENSE.txt"
 cp Resources/Models/buds.usdc "$STAGE/Contents/Resources/buds.usdc"
 cp Resources/Fonts/Oxanium.ttf Resources/Fonts/Oxanium-OFL.txt "$STAGE/Contents/Resources/"
 cp build/MenuBarIcon.png build/MenuBarIcon@2x.png build/BrandMark.png "$STAGE/Contents/Resources/"
@@ -864,7 +864,7 @@ xattr -c -r "$STAGE" 2>/dev/null || true
 #      notarization), the app's entitlements and a secure timestamp. Gives a
 #      stable, team-based designated requirement, so permissions persist across
 #      updates AND Gatekeeper shows no "unverified developer" warning.
-#   2. "Vorssaint Utils Signing" — the legacy stable self-signed identity, kept
+#   2. "Aurel Local Signing" — the legacy stable self-signed identity, kept
 #      as a fallback so contributors without a Developer ID still get a constant
 #      designated requirement across their local builds.
 #   3. Ad-hoc — fresh clone with no identity at all.
@@ -1035,9 +1035,9 @@ if (( INSTALL )); then
     echo "▸ Installing into /Applications…"
     stop_process "$EXECUTABLE"
     # Only an official install replaces the pre-rename official apps. The
-    # Developer variant must coexist with them just as it does with Vorssaint.
+    # Developer variant must coexist with them just as it does with Aurel.
     if (( ! DEV )); then
-        for legacy in "Vorss:Vorss" "Vorssaint Utils:VorssaintUtils"; do
+        for legacy in "Aurel:Aurel" "Aurel Utils:AurelUtils"; do
             name="${legacy%%:*}"; proc="${legacy##*:}"
             if [[ -d "/Applications/$name.app" ]]; then
                 stop_process "$proc"

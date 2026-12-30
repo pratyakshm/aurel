@@ -10,12 +10,12 @@
 
 One action has three input paths. They fight and duplicate threshold logic. Locations:
 
-1. Trackpad scroll at `Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift:101`:
+1. Trackpad scroll at `Sources/Aurel/UI/Notch/NotchSectionSwipe.swift:101`:
 ```swift
 override func scrollWheel(with event: NSEvent) {
 ```
 
-2. Discrete swipe at `Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift:149`:
+2. Discrete swipe at `Sources/Aurel/UI/Notch/NotchSectionSwipe.swift:149`:
 ```swift
 override func swipe(with event: NSEvent) {
     guard isEnabled else { super.swipe(with: event); return }
@@ -25,13 +25,13 @@ override func swipe(with event: NSEvent) {
 }
 ```
 
-3. Mouse drag at `Sources/Vorssaint/UI/Notch/NotchView.swift:571-600`:
+3. Mouse drag at `Sources/Aurel/UI/Notch/NotchView.swift:571-600`:
 ```swift
 .gesture(
     DragGesture(minimumDistance: 20, coordinateSpace: .local)
 ```
 
-Plus an empty touch claim at `Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift:157`:
+Plus an empty touch claim at `Sources/Aurel/UI/Notch/NotchSectionSwipe.swift:157`:
 ```swift
 override func touchesBegan(with event: NSEvent) {
 }
@@ -110,7 +110,7 @@ Title keeps only the catcher background. No `.gesture(DragGesture...)`.
 
 ## Repo conventions to follow
 
-- Scroll handling lives in `NSView.scrollWheel` in this repo. Exemplar at `Sources/Vorssaint/UI/Notch/NotchTimerRuler.swift:98`:
+- Scroll handling lives in `NSView.scrollWheel` in this repo. Exemplar at `Sources/Aurel/UI/Notch/NotchTimerRuler.swift:98`:
 ```swift
 override func scrollWheel(with event: NSEvent) {
 ```
@@ -118,9 +118,9 @@ override func scrollWheel(with event: NSEvent) {
 
 ## Steps
 
-1. In `Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift`, delete the full `swipe(with:)` override and the full `touchesBegan` override.
-2. In `Sources/Vorssaint/UI/Notch/NotchView.swift:571-600`, delete the whole `.gesture(DragGesture...)` block including the `including:` line. Keep `.background`, `.contentShape`, `.accessibilityAddTraits`, `.accessibilityHint`.
-3. Update the doc comment at `Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift:49-53` to name `scrollWheel` only.
+1. In `Sources/Aurel/UI/Notch/NotchSectionSwipe.swift`, delete the full `swipe(with:)` override and the full `touchesBegan` override.
+2. In `Sources/Aurel/UI/Notch/NotchView.swift:571-600`, delete the whole `.gesture(DragGesture...)` block including the `including:` line. Keep `.background`, `.contentShape`, `.accessibilityAddTraits`, `.accessibilityHint`.
+3. Update the doc comment at `Sources/Aurel/UI/Notch/NotchSectionSwipe.swift:49-53` to name `scrollWheel` only.
 
 ## Boundaries
 
@@ -131,6 +131,6 @@ override func scrollWheel(with event: NSEvent) {
 
 ## Verification
 
-- **Mechanical**: parse check with `swiftc -parse Sources/Vorssaint/UI/Notch/NotchView.swift Sources/Vorssaint/UI/Notch/NotchSectionSwipe.swift`. Expect exit 0. Grep for `DragGesture` in `NotchView.swift` returns nothing. Grep for `func swipe` in `NotchSectionSwipe.swift` returns nothing.
+- **Mechanical**: parse check with `swiftc -parse Sources/Aurel/UI/Notch/NotchView.swift Sources/Aurel/UI/Notch/NotchSectionSwipe.swift`. Expect exit 0. Grep for `DragGesture` in `NotchView.swift` returns nothing. Grep for `func swipe` in `NotchSectionSwipe.swift` returns nothing.
 - **Feel check**: open the island. Two-finger horizontal scroll on the title switches sections. Vertical scroll on the title still opens and closes via the panel handler. No dead clicks on nearby buttons.
 - **Done when**: one input path remains. Threshold logic lives in one place.

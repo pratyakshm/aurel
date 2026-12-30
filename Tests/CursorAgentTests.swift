@@ -113,7 +113,7 @@ enum CursorAgentTests {
     /// A temporary database in Cursor's shape: headers name each composer's
     /// folder, bubbles hold prompts alongside their counters.
     private static func reader(_ suite: TestSuite) {
-        let tmpDir = FileManager.default.temporaryDirectory.appending(path: "vorss-cursor-\(UUID().uuidString)")
+        let tmpDir = FileManager.default.temporaryDirectory.appending(path: "aurel-cursor-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tmpDir) }
         let dbPath = tmpDir.appending(path: "state.vscdb").path

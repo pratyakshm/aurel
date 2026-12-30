@@ -58,9 +58,9 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     write("NotchCalendarRestart.swift", "import AppKit\nimport Combine\nimport EventKit\n"
           + "extension NotchCalendarRestartTests {\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchCalendarService.swift", "final class NotchCalendarService:")
+          + declaration("Sources/Aurel/Services/Notch/NotchCalendarService.swift", "final class NotchCalendarService:")
           + "}\n")
-    shortcut_row = "Sources/Vorssaint/UI/ShortcutRecorderButton.swift"
+    shortcut_row = "Sources/Aurel/UI/ShortcutRecorderButton.swift"
     # Keep the registrars, takeover ownership and recording lifecycle intact.
     # Only the existing preference-reader arguments point at the isolated suite;
     # Carbon, WindowServer, windows and unrelated features are boundary doubles.
@@ -90,28 +90,28 @@ def main():
         "storedValue: { UserDefaults.standard.string(forKey: $0) })")
     write("ShortcutClearing.swift", "import AppKit\nimport Carbon.HIToolbox\nimport Combine\n"
           + "extension ShortcutClearingTests {\n"
-          + shortcut_preferences(declaration("Sources/Vorssaint/Services/HotkeyManager.swift",
+          + shortcut_preferences(declaration("Sources/Aurel/Services/HotkeyManager.swift",
                                               "final class HotkeyManager:"))
-          + declaration("Sources/Vorssaint/Services/QuickTools/QuickToolHotkey.swift", "final class QuickToolHotkey {")
-          + declaration("Sources/Vorssaint/Services/SystemShortcutTakeover.swift", "enum SystemShortcutTakeover {")
-          + declaration("Sources/Vorssaint/Services/ShortcutCapture.swift", "enum ShortcutCapture {")
+          + declaration("Sources/Aurel/Services/QuickTools/QuickToolHotkey.swift", "final class QuickToolHotkey {")
+          + declaration("Sources/Aurel/Services/SystemShortcutTakeover.swift", "enum SystemShortcutTakeover {")
+          + declaration("Sources/Aurel/Services/ShortcutCapture.swift", "enum ShortcutCapture {")
           + declaration(shortcut_row, "final class RecorderButton:")
           + "final class Library: LibraryState {\nstatic let shared = Library()\n"
-          + shortcut_preferences(declaration("Sources/Vorssaint/Services/Snippets/SnippetLibraryService.swift",
+          + shortcut_preferences(declaration("Sources/Aurel/Services/Snippets/SnippetLibraryService.swift",
                                               "    func syncWithPreferences()"))
           + "}\nfinal class Row: RowState {\n" + row_actions
           + "}\nenum Backup {\n"
-          + declaration("Sources/Vorssaint/Services/SettingsBackup.swift", "    static func apply(settings:")
+          + declaration("Sources/Aurel/Services/SettingsBackup.swift", "    static func apply(settings:")
           + "}\n}\n")
     write("SettingsCommandDispatch.swift", "import Foundation\n"
           + "extension SettingsFeatureTests.CommandDispatchHost {\nstatic func run() {\n"
           # Both app entry points are named main.swift. Keep diagnostics in
           # this generated file to avoid ambiguous #fileID source locations.
           + "\n".join(line for line in declaration(
-              "Sources/Vorssaint/main.swift", "if let command = SettingsBackupSupport.command(")
+              "Sources/Aurel/main.swift", "if let command = SettingsBackupSupport.command(")
               .splitlines() if not line.startswith("#sourceLocation")) + "\n"
           + "}\n}\n")
-    backup = "Sources/Vorssaint/Services/SettingsBackup.swift"
+    backup = "Sources/Aurel/Services/SettingsBackup.swift"
     write("SettingsFileContract.swift", "import AppKit\nimport Darwin\n"
           + "extension SettingsFileTests {\nenum Backup {\n"
           + "".join(declaration(backup, prefix) for prefix in [
@@ -119,10 +119,10 @@ def main():
               "    static func apply(settings:", "    static var configFileURL:", "    static func writeConfigFile(",
               "    static func applyConfigFileAtLaunch(", "    static func anotherInstanceIsRunning("])
           + "}\n}\n")
-    slider_area = "Sources/Vorssaint/UI/SliderScrollArea.swift"
-    slider_control = "Sources/Vorssaint/UI/Notch/NotchLevelSlider.swift"
-    wheel_route = "Sources/Vorssaint/Services/HorizontalWheelScrolling.swift"
-    brightness = "Sources/Vorssaint/Services/Display/BrightnessService.swift"
+    slider_area = "Sources/Aurel/UI/SliderScrollArea.swift"
+    slider_control = "Sources/Aurel/UI/Notch/NotchLevelSlider.swift"
+    wheel_route = "Sources/Aurel/Services/HorizontalWheelScrolling.swift"
+    brightness = "Sources/Aurel/Services/Display/BrightnessService.swift"
     # Keep the representable, coordinator and cell together so native input
     # tests exercise the same construction and tracking as the island.
     (OUTPUT / "NotchLevelSlider.swift").unlink(missing_ok=True)
@@ -142,14 +142,14 @@ def main():
           + declaration(brightness, "    private func finishKeyboardLightDrag(")
           + declaration(brightness, "    func setKeyboardLightLevel(")
           + "}\n}\n")
-    recent_captures = "Sources/Vorssaint/Services/QuickTools/RecentCaptureService.swift"
+    recent_captures = "Sources/Aurel/Services/QuickTools/RecentCaptureService.swift"
     write("RecentCapturePanel.swift", "import Foundation\nimport Carbon.HIToolbox\n"
           + "extension RecentCapturePanelTests {\nfinal class Service: Fixture {\n"
           + "".join(declaration(recent_captures, prefix).replace("private func", "func", 1)
                     for prefix in ["    private func installPanelMonitors(",
                                    "    private func removePanelMonitors()", "    func hideHistoryWindow()"])
           + "}\n}\n")
-    resolver = "Sources/Vorssaint/Services/Switcher/AXWindowResolver.swift"
+    resolver = "Sources/Aurel/Services/Switcher/AXWindowResolver.swift"
     resolver_lines = (ROOT / resolver).read_text().splitlines()
     resolver_constants = "".join(
         next(line for line in resolver_lines if line.startswith(prefix))
@@ -165,7 +165,7 @@ def main():
                     for prefix in ["    static func elementsOnHiddenSpace(",
                                    "    static func prepareForRequest("])
           + "}\n")
-    recorder = "Sources/Vorssaint/Services/Recorder/ScreenRecorderService.swift"
+    recorder = "Sources/Aurel/Services/Recorder/ScreenRecorderService.swift"
     write("RecorderPreparation.swift", "import AppKit\nimport CoreFoundation\nextension RecorderPreparationTests {\n"
           + "final class Service: Fixture {\n"
           + "".join(declaration(recorder, prefix).replace("private func", "func", 1)
@@ -178,11 +178,11 @@ def main():
                                    "    func beginTermination()", "    func finishAudioBeforeTermination(",
                                    "    func cancelTermination()", "    private func updateAudioFile("])
           + "}\n}\nextension RecorderPreparationTests.RecorderWriter {\n"
-          + declaration("Sources/Vorssaint/Services/Recorder/RecorderWriter.swift", "    static func onMainRunLoop(")
+          + declaration("Sources/Aurel/Services/Recorder/RecorderWriter.swift", "    static func onMainRunLoop(")
           + "}\n")
     write("SwitcherFullscreenScope.swift", "import AppKit\nimport ApplicationServices\nimport CoreGraphics\n"
           + "extension SwitcherFullscreenScopeTests.Enumerator {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/Switcher/WindowEnumerator.swift", prefix)
                     .replace("private ", "", 1) for prefix in [
                         "    struct DisplayScope:", "    struct WindowList {", "    struct AppSnapshot:",
                         "    struct Snapshot:", "    static func enumerateSwitcherWindows(",
@@ -204,9 +204,9 @@ def main():
                         "    private static func appendWindowlessApps(",
                         "    private static func switchableFrame(", "    private static func frameIsSwitchable(",
                         "    private static func frameLooksFullscreen("])
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift",
+          + declaration("Sources/Aurel/Services/Switcher/WindowEnumerator.swift",
                         "    static func listWindows(for pid: pid_t, maximumCount: Int = 12,", overloads=2)
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift",
+          + declaration("Sources/Aurel/Services/Switcher/WindowEnumerator.swift",
                         "final class WindowServerWindowList {")
               .replace("SpaceWindowBridge.windowIDList()",
                        "SwitcherFullscreenScopeTests.Bridge.windowIDList()")
@@ -215,58 +215,58 @@ def main():
               .replace("CGWindowListCopyWindowInfo(",
                        "SwitcherFullscreenScopeTests.Enumerator.CGWindowListCopyWindowInfo(")
           + "}\nextension SwitcherFullscreenScopeTests.Bridge {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/Switcher/SpaceWindowBridge.swift", prefix)
                     .replace("private ", "", 1) for prefix in [
                         "    private static func windowTags(of", "    static func isExcludedFromWindowCycle("])
           + "}\n")
     write("SwitcherHistoryReconcile.swift", "import Foundation\nimport CoreGraphics\n"
           + "extension SwitcherQuickCommitTests.HistoryFixture {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift",
+          + declaration("Sources/Aurel/Services/Switcher/WindowUseTracker.swift",
                         "    func reconcile(")
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func recordSwitch(")
+          + declaration("Sources/Aurel/Services/Switcher/WindowUseTracker.swift", "    func recordSwitch(")
               .replace("sourceRequest: sourceRequest)", "sourceRequest: sourceRequest, now: SwitcherHoverSelectionTests.Queue.time)", 1)
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func confirmSwitchSource(")
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func recordObservedFocus(")
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func recordDestroyedWindow(")
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    private func readFocusedWindow(")
+          + declaration("Sources/Aurel/Services/Switcher/WindowUseTracker.swift", "    func confirmSwitchSource(")
+          + declaration("Sources/Aurel/Services/Switcher/WindowUseTracker.swift", "    func recordObservedFocus(")
+          + declaration("Sources/Aurel/Services/Switcher/WindowUseTracker.swift", "    func recordDestroyedWindow(")
+          + declaration("Sources/Aurel/Services/Switcher/WindowUseTracker.swift", "    private func readFocusedWindow(")
               .replace("private func", "func", 1).replace("WindowActivator.focusedWindowID(for: ", "readAXFocus(")
           + "}\n")
     (OUTPUT / "SwitcherWindowTitles.swift").unlink(missing_ok=True)
     write("SwitcherWindowTitlesContract.swift", "import AppKit\nimport ApplicationServices\n"
           + "extension SwitcherWindowTitleTests {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowTitles.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowTitles.swift",
                         "final class SwitcherWindowTitles {")
           + "}\n")
     write("SwitcherRememberedSelection.swift", "import AppKit\nimport ApplicationServices\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowInventory.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowInventory.swift",
                         "struct SwitcherInventorySpaces {")
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowEvents.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowEvents.swift",
                         "final class SwitcherNotificationLifetime {")
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowEvents.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowEvents.swift",
                         "struct SwitcherWindowWatch {")
           + "extension SwitcherRememberedSelectionTests.Selection {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowSelection.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowSelection.swift",
                         "    static func contains(")
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowSelection.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowSelection.swift",
                         "    static func excludesFrontmostApp(")
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowSelection.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowSelection.swift",
                         "    static func select(")
           + "}\nextension SwitcherRememberedSelectionTests.WindowEvents {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowEvents.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowEvents.swift",
                         "    static func matchesWindowNumber(")
           + "}\nextension SwitcherRememberedSelectionTests.Inventory.WindowEnumerator {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift",
+          + declaration("Sources/Aurel/Services/Switcher/WindowEnumerator.swift",
                         "    static func ownWindowID(")
           + "}\nextension SwitcherRememberedSelectionTests.Inventory {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowInventory.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowInventory.swift",
                         "    private func observeScreenChanges(").replace("private func", "func", 1)
           + "}\nextension SwitcherRememberedSelectionTests.SessionOpening.Events {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowEvents.swift", "    enum Event {")
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowEvents.swift", "    enum Event {")
           + "}\nextension SwitcherRememberedSelectionTests.SessionOpening.WindowEnumerator {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift", "    static func readFrontAppSelection(")
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift", "    private static func frontAppWindowStack(")
+          + declaration("Sources/Aurel/Services/Switcher/WindowEnumerator.swift", "    static func readFrontAppSelection(")
+          + declaration("Sources/Aurel/Services/Switcher/WindowEnumerator.swift", "    private static func frontAppWindowStack(")
           + "}\nextension SwitcherRememberedSelectionTests.SessionOpening {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowInventory.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SwitcherWindowInventory.swift",
                         "final class SwitcherWindowInventory {")
               .replace("NSWorkspace.shared", "desktop").replace("NSApp.windows", "desktop.windows")
               .replace("private func remove(pid:", "func remove(pid:")
@@ -277,16 +277,16 @@ def main():
           + "}\n")
     write("RecorderSystemAudioTapLifecycle.swift", "import CoreAudio\nimport Foundation\n"
           + "extension RecorderSystemAudioTapLifecycleTests {\n"
-          + declaration("Sources/Vorssaint/Services/Recorder/RecorderCaptureEngine.swift",
+          + declaration("Sources/Aurel/Services/Recorder/RecorderCaptureEngine.swift",
                         "final class RecorderAudioDeviceWatch:")
               .replace("AudioObjectGetPropertyData(", "RouteHAL.read(")
               .replace("AudioObjectAddPropertyListenerBlock(", "RouteHAL.add(")
               .replace("AudioObjectRemovePropertyListenerBlock(", "RouteHAL.remove(")
           + "final class Tap: Fixture, @unchecked Sendable {\n"
-          + declaration("Sources/Vorssaint/Services/Recorder/RecorderSystemAudioTap.swift", "    func stop() async")
-          + declaration("Sources/Vorssaint/Services/Recorder/RecorderSystemAudioTap.swift", "    private func rebuildPipelineIfChanged()").replace("private func", "func", 1)
+          + declaration("Sources/Aurel/Services/Recorder/RecorderSystemAudioTap.swift", "    func stop() async")
+          + declaration("Sources/Aurel/Services/Recorder/RecorderSystemAudioTap.swift", "    private func rebuildPipelineIfChanged()").replace("private func", "func", 1)
           + "}\n}\n")
-    tap = "Sources/Vorssaint/Services/Recorder/RecorderSystemAudioTap.swift"
+    tap = "Sources/Aurel/Services/Recorder/RecorderSystemAudioTap.swift"
     write("RecorderSystemAudioTrust.swift", "import Accelerate\nimport AVFoundation\nimport Darwin\n"
           + "extension RecorderSystemAudioTrustTests {\n"
           + declaration(tap, "final class RecorderAudioFlag {")
@@ -297,8 +297,8 @@ def main():
           # The first line alone tells it from the one-line didStopWith callback.
           + declaration(recorder, "    func captureEngine(_ engine: RecorderCaptureEngine,\n")
           + "}\n}\n")
-    watch = "Sources/Vorssaint/Services/Notch/NotchWatchService.swift"
-    artwork = "Sources/Vorssaint/Services/Notch/NotchBrowserArtwork.swift"
+    watch = "Sources/Aurel/Services/Notch/NotchWatchService.swift"
+    artwork = "Sources/Aurel/Services/Notch/NotchBrowserArtwork.swift"
     write("NotchBrowserArtworkLifecycle.swift", "import Foundation\n"
           + "extension NotchBrowserArtworkLifecycleTests {\nfinal class Service: Fixture {\n"
           + "".join(declaration(artwork, prefix).replace("    private ", "    ", 1)
@@ -315,7 +315,7 @@ def main():
           + "}\n}\n")
     write("SwitcherAccessibilitySnapshot.swift", "import ApplicationServices\nimport CoreGraphics\nimport Foundation\n"
           + "extension SwitcherAccessibilitySnapshotTests.Reader {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/Switcher/WindowEnumerator.swift", prefix)
                     .replace("private ", "", 1) for prefix in [
                         "    private struct AccessibilityWindowSnapshot {",
                         "    private struct AccessibilityWindowSnapshotList {",
@@ -332,32 +332,32 @@ def main():
           + "}\n")
     write("TransientPasteRuntime.swift", "import AppKit\nimport Carbon.HIToolbox\nimport CoreGraphics\n"
           + "extension TransientPasteTests {\n"
-          + declaration("Sources/Vorssaint/Services/TransientPaste.swift", "final class TransientPaste {")
+          + declaration("Sources/Aurel/Services/TransientPaste.swift", "final class TransientPaste {")
               .replace("NSPasteboard.general", "TransientPasteTests.pasteboard")
               .replace("board.writeObjects([item])", "TransientPasteTests.writeTemporaryItem(item)")
               .replace("switch board.accessBehavior", "switch TransientPasteTests.accessBehavior")
           + "}\nextension TransientPasteTests.ClipboardHistoryService {\n"
-          + declaration("Sources/Vorssaint/Services/Clipboard/ClipboardHistoryService.swift",
+          + declaration("Sources/Aurel/Services/Clipboard/ClipboardHistoryService.swift",
                         "    static func preparePasteShortcut(to")
           + "}\n")
     write("TextSnippetExpansion.swift", "import AppKit\nimport Carbon.HIToolbox\nimport CoreGraphics\n"
           + "extension TextSnippetExpansionTests {\n"
-          + declaration("Sources/Vorssaint/Services/Snippets/TextSnippetService.swift",
+          + declaration("Sources/Aurel/Services/Snippets/TextSnippetService.swift",
                         "    static func postExpansion(")
           + "}\n")
-    general = "Sources/Vorssaint/UI/Settings/GeneralSettings.swift"
+    general = "Sources/Aurel/UI/Settings/GeneralSettings.swift"
     write("LaunchAtLoginSettings.swift", "import Foundation\n"
           + "extension LaunchAtLoginSettingsTests.View {\n"
           + "".join(declaration(general, prefix).replace("private func", "func", 1)
                     for prefix in ["    private func refreshLaunchAtLogin()",
                                    "    private func setLaunchAtLogin("])
           + "}\n")
-    cleaner_view = "Sources/Vorssaint/UI/Cleaner/CleanerView.swift"
-    feature_hub = "Sources/Vorssaint/UI/Settings/FeatureHubSettings.swift"
+    cleaner_view = "Sources/Aurel/UI/Cleaner/CleanerView.swift"
+    feature_hub = "Sources/Aurel/UI/Settings/FeatureHubSettings.swift"
     for stale in ["FeatureHubLayout.swift", "ZoomSettingsDirectory.swift"]:
         (OUTPUT / stale).unlink(missing_ok=True)
-    settings_controls = "Sources/Vorssaint/UI/Settings/Window/SettingsControls.swift"
-    settings_root = "Sources/Vorssaint/UI/Settings/Window/SettingsRoot.swift"
+    settings_controls = "Sources/Aurel/UI/Settings/Window/SettingsControls.swift"
+    settings_root = "Sources/Aurel/UI/Settings/Window/SettingsRoot.swift"
     write("SettingsControlsLayout.swift", "import AppKit\nimport SwiftUI\n"
           + declaration(settings_controls, "struct SettingsToggleStyle: ToggleStyle {")
           + declaration(settings_controls, "private struct SwitchArt: View {")
@@ -375,7 +375,7 @@ def main():
           + "}\n"
           + declaration(settings_root, "private struct MoreLink: View {")
               .replace("private struct", "struct", 1).replace("sidebar: SettingsSidebar", "sidebar: FeatureHubLayoutTests.Sidebar", 1)
-          + declaration("Sources/Vorssaint/UI/Settings/Window/HomeTiles.swift", "struct SettingsLink: View {"))
+          + declaration("Sources/Aurel/UI/Settings/Window/HomeTiles.swift", "struct SettingsLink: View {"))
     write("CleanerLayout.swift", "import SwiftUI\nextension CleanerLayoutTests.Results {\n"
           + "".join(declaration(cleaner_view, prefix).replace("    private ", "    @ViewBuilder\n    ", 1)
                     for prefix in ["    private var resultsState:", "    private var resultsGroups:",
@@ -385,10 +385,10 @@ def main():
     # DS.Radius, so the test target needs the same tokens. The full Theme
     # needs AppKit services, so extract only the DS type here.
     write("DSTokens.swift", "import SwiftUI\n"
-          + declaration("Sources/Vorssaint/UI/Theme.swift", "enum DS {")
+          + declaration("Sources/Aurel/UI/Theme.swift", "enum DS {")
           # DS colors Home's places by id; their tools stay out of the target.
           + "struct ToolPlace {\n"
-          + declaration("Sources/Vorssaint/UI/Settings/Catalog/ToolPlace.swift", "    enum ID: String, CaseIterable {")
+          + declaration("Sources/Aurel/UI/Settings/Catalog/ToolPlace.swift", "    enum ID: String, CaseIterable {")
           + "}\n")
     # The three state checkbox is only tested through its sources, so the row must draw them.
     if declaration(cleaner_view, "    private func groupRow(").count('Toggle("", sources: groupMarks(group), isOn: \\.self)') != 1:
@@ -399,18 +399,18 @@ def main():
                     for name in ["items(for group:", "groupRow(", "showMoreRows(", "expansionBinding(",
                                  "itemRow(", "includeBinding(", "groupBinding(", "groupMarks("])
           + "}\nextension CleanerRowPagingTests.Cleaner {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Cleaner/JunkCleaner.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/Cleaner/JunkCleaner.swift", prefix)
                     for prefix in ["    func setInclude(_ include: Bool, for id:",
                                    "    func setInclude(_ include: Bool, forItems"])
           + "}\n")
     write("NotchActivityPicker.swift", "import SwiftUI\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchView.swift", "struct NotchShape: Shape {")
-          + declaration("Sources/Vorssaint/UI/Notch/NotchView.swift", "struct NotchActivityPicker: View {"))
+          + declaration("Sources/Aurel/UI/Notch/NotchView.swift", "struct NotchShape: Shape {")
+          + declaration("Sources/Aurel/UI/Notch/NotchView.swift", "struct NotchActivityPicker: View {"))
     write("NotchModuleTitle.swift", "import Foundation\nextension NotchModule {\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchView.swift", "    func title(_ language: AppLanguage)",
+          + declaration("Sources/Aurel/UI/Notch/NotchView.swift", "    func title(_ language: AppLanguage)",
                         scope="extension NotchModule: PanelOrderItem {")
           + "}\n")
-    scrolling = declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotScrollingCapture.swift",
+    scrolling = declaration("Sources/Aurel/Services/QuickTools/ScreenshotScrollingCapture.swift",
                             "enum ScreenshotScrollingCapture {")
     # A virtual clock must replace both sides of the sampling interval.
     # Mixing real sleeps with a frozen clock would hang the capture loop.
@@ -418,7 +418,7 @@ def main():
         raise ValueError("Expected the scrolling capture clock reads and sample delay")
     write("ScrollingCaptureLoop.swift", "import AppKit\nimport CoreGraphics\n"
           + "extension ScreenshotScrollingCaptureTests {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotAutomaticScroller.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotAutomaticScroller.swift",
                         "final class ScreenshotAutomaticScroller:").replace("event.post(tap:", "Desktop.record(event, tap:")
           + scrolling.replace("    private static func stitch(", "    static func stitch(")
           .replace("ProcessInfo.processInfo.systemUptime", "source.clock.now")
@@ -426,24 +426,24 @@ def main():
           + "}\n")
     write("ClipboardHistoryImageEditor.swift", "import AppKit\nimport UniformTypeIdentifiers\n"
           + "extension ClipboardHistoryImageEditorTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/Clipboard/ClipboardHistoryService.swift",
+          + declaration("Sources/Aurel/Services/Clipboard/ClipboardHistoryService.swift",
                         "    func editImage(")
           + "}\n}\nextension ClipboardHistoryImageEditorTests.ScreenshotService {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotService.swift",
                         "    static func imageCapture(")
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotService.swift",
                         "    static func clipboardImage(")
           + "}\n")
     write("ScreenshotImageImportFlow.swift", "import AppKit\nextension ScreenshotImageImportTests.Flow {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotService.swift",
                         "    private enum ImageImportSource:").replace("private enum", "enum", 1)
           + "final class Host: State {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotService.swift",
                         "    private func importImage(").replace("private func importImage", "func importImage", 1)
           + "}\n}\n")
-    editor = "Sources/Vorssaint/Services/QuickTools/ScreenshotEditorController.swift"
+    editor = "Sources/Aurel/Services/QuickTools/ScreenshotEditorController.swift"
     write("ScreenshotImageFileOutput.swift", "import AppKit\nextension ScreenshotImageFileTests.Service {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/QuickTools/ScreenshotService.swift", prefix)
                     for prefix in ["    static func dragItemProvider(", "    static func temporaryExportFile(",
                                    "    static func saveDestination(",
                                    "    private static func fileName("])
@@ -461,10 +461,10 @@ def main():
           + "}\n}\n")
     write("RecentCaptureCopy.swift", "import AppKit\nimport CryptoKit\nimport ImageIO\nextension ScreenshotClipboardTests {\n"
           + "enum ScreenshotSelectionController {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotSelectionController.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotSelectionController.swift",
                         "    struct Capture {")
           + "}\nenum CaptureRenderer {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotService.swift",
                         "    static func flatten(")
           + "}\nfinal class History: HistoryState {\n"
           + "private var pendingCopy: CopyRequest?\nvar isCopying: Bool { pendingCopy != nil }\n"
@@ -506,13 +506,13 @@ def main():
           "import AppKit\nextension ScreenshotCanvasModelTests.Paste {\nfinal class Host: Fixture {\n"
           + declaration(editor, "    private func pasteImageFromClipboard()").replace("private func", "func", 1)
           + "}\n}\n")
-    expansion_preview = "Sources/Vorssaint/UI/Screenshot/ScreenshotCanvasExpansionPreview.swift"
+    expansion_preview = "Sources/Aurel/UI/Screenshot/ScreenshotCanvasExpansionPreview.swift"
     write("ScreenshotExpansionPreviewChrome.swift", "import SwiftUI\n"
           + "extension ScreenshotCanvasSupportTests {\nenum ExpansionPreview {\n"
           + declaration(expansion_preview, "    struct Layout {")
           + declaration(expansion_preview, "    static func cardHole(")
           + "}\n}\n")
-    panel = "Sources/Vorssaint/App/AppDelegate.swift"
+    panel = "Sources/Aurel/App/AppDelegate.swift"
     write("UpdateIntroFlow.swift", "import AppKit\nimport Foundation\n"
           + "extension UpdateIntroFlowTests {\nfinal class Host: Fixture {\n"
           + "".join(declaration(panel, prefix).replace("    private ", "    ", 1) for prefix in [
@@ -568,7 +568,7 @@ def main():
               "    private func handlePopoverKeyDown(", "    private func isPlainPopoverHoldKey(",
               "    private func isTextEditingActive("])
           + "}\n}\n")
-    brightness = "Sources/Vorssaint/Services/Display/BrightnessService.swift"
+    brightness = "Sources/Aurel/Services/Display/BrightnessService.swift"
     write("DisplayRestoration.swift", "import CoreGraphics\nimport Foundation\n"
           + "extension DisplayRestorationTests {\nfinal class BrightnessService: Fixture {\n"
           + declaration(brightness, "    enum DisplayControlFailure:")
@@ -624,7 +624,7 @@ def main():
           .replace("CGDisplayIsBuiltin(", "isPanel(")
           .replace("CGDisplayIsAsleep(", "isAsleep(")
           + "}\n}\n")
-    speaker_panel = "Sources/Vorssaint/UI/MenuPanel/BrightnessSection.swift"
+    speaker_panel = "Sources/Aurel/UI/MenuPanel/BrightnessSection.swift"
     write("DisplaySpeakerService.swift", "import CoreAudio\nimport CoreGraphics\nimport Darwin\nimport Foundation\nimport SwiftUI\n"
           + "extension DisplaySpeakerVolumeTests {\n"
           + "typealias BrightnessService = Service\n"
@@ -648,9 +648,9 @@ def main():
           + "extension DisplaySpeakerVolumeTests.DDCWriter {\n"
           + declaration(brightness, "    private func ddcSend(").replace("private func", "func", 1)
           + "}\nextension DisplaySpeakerVolumeTests.PreciseVolumeRollerService {\n"
-          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    static var volumeFeedbackEnabled:")
-          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    static func playVolumeFeedback(")
-          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    private static func playVolumeClick(")
+          + declaration("Sources/Aurel/Services/Audio/PreciseVolumeRollerService.swift", "    static var volumeFeedbackEnabled:")
+          + declaration("Sources/Aurel/Services/Audio/PreciseVolumeRollerService.swift", "    static func playVolumeFeedback(")
+          + declaration("Sources/Aurel/Services/Audio/PreciseVolumeRollerService.swift", "    private static func playVolumeClick(")
           + "}\n")
     write("BrightnessKeyRouting.swift", "import AppKit\nimport os\n"
           + "extension BrightnessKeyRoutingTests {\nfinal class Service: Fixture {\n"
@@ -658,8 +658,8 @@ def main():
                     for prefix in ["    private func handleKeyEvent(",
                                    "    private func routeFunctionKey("])
           + "}\n}\n")
-    activator = "Sources/Vorssaint/Services/Switcher/WindowActivator.swift"
-    resolver = "Sources/Vorssaint/Services/Switcher/AXWindowResolver.swift"
+    activator = "Sources/Aurel/Services/Switcher/WindowActivator.swift"
+    resolver = "Sources/Aurel/Services/Switcher/AXWindowResolver.swift"
     (OUTPUT / "AXWindowResolver.swift").unlink(missing_ok=True)
     write("AXWindowResolverContract.swift", "import ApplicationServices\nimport CoreGraphics\nimport Foundation\n"
           + "extension AXWindowResolverTests.Resolver {\n"
@@ -691,16 +691,16 @@ def main():
                                    "    static func focusWindow(",
                                    "    private static func stageSourceBehindTargetIfNeeded("])
           + "}\nextension SwitcherActivationTests.Bridge {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift", "    private enum FocusAttempt")
+          + declaration("Sources/Aurel/Services/Switcher/SpaceWindowBridge.swift", "    private enum FocusAttempt")
           .replace("private enum", "enum", 1)
-          + "".join(declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/Switcher/SpaceWindowBridge.swift", prefix)
                     .replace("private static", "static", 1) for prefix in [
                         "    static func frontWindow(", "    static func focusWithoutRaise(",
                         "    private static func makeKeyWithoutRaise(",
                         "    private static func finishFocusHandoff(",
                         "    private static func makeKeyWithPress(",
                         "    private static func postKeyPress("])
-          + declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift",
+          + declaration("Sources/Aurel/Services/Switcher/SpaceWindowBridge.swift",
                         "    private static func postFocusRecord(")
           .replace("private static", "@discardableResult static", 1)
           + "}\n")
@@ -722,12 +722,12 @@ def main():
           + "}\n")
     write("NowPlayingOpen.swift", "import AppKit\n"
           + "extension NowPlayingOpenContract.Application {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/RadialMenu/RadialNowPlayingService.swift",
+          + "".join(declaration("Sources/Aurel/Services/RadialMenu/RadialNowPlayingService.swift",
                                prefix, scope="enum RadialNowPlayingApplication {")
                     for prefix in ["    static func runningApplication(",
                                    "    static func playerApplication(", "    static func open("])
           + "}\n")
-    preview_provider = "Sources/Vorssaint/Services/Switcher/WindowPreviewProvider.swift"
+    preview_provider = "Sources/Aurel/Services/Switcher/WindowPreviewProvider.swift"
     write("WindowServerCapture.swift", "import CoreGraphics\nimport CoreImage\nimport Foundation\nimport ScreenCaptureKit\n"
           + "extension WindowServerCaptureContract.Provider {\n"
           + "".join(declaration(preview_provider, prefix) for prefix in [
@@ -739,39 +739,39 @@ def main():
           + "}\n")
     write("ScreenshotAttachedCapture.swift", "import AppKit\nimport ScreenCaptureKit\n"
           + "extension ScreenshotAttachedCaptureTests {\nenum Engine {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotCaptureEngine.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/QuickTools/ScreenshotCaptureEngine.swift", prefix)
                     .replace("private static", "static", 1)
                     for prefix in ["    private static func captureAttached(", "    private static func alphaCoverage(",
                                    "    private static func composeAttached(", "    static func captureIndependentWindow("])
           + "}\n}\n")
     write("ScratchpadExport.swift", "import AppKit\nimport Foundation\n"
           + "extension ScratchpadExportContract {\nfinal class Service: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScratchpadService.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScratchpadService.swift",
                         "    func exportText(")
           + "}\n}\n")
     write("ScratchpadSave.swift", "import Foundation\n"
           + "extension ScratchpadSaveContract {\nfinal class Service: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/QuickTools/ScratchpadService.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/QuickTools/ScratchpadService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    func commitEdits(", "    private func flushSave(", "    private func save(",
                         "    func createPad("])
           + "}\n}\n")
     write("WallpaperPicker.swift", "import AppKit\nimport Foundation\nimport UniformTypeIdentifiers\n"
           + "extension WallpaperPickerContract {\nfinal class Service: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Wallpaper/WallpaperService.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/Wallpaper/WallpaperService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    func addImages(", "    func addFolder(", "    private func present(",
                         "    private func bringForward("])
           + "}\n}\n")
     write("MusicLaunchBlockerLifecycle.swift", "import AppKit\nimport Foundation\n"
           + "extension MusicLaunchBlockerContract {\nfinal class Service: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Audio/MusicLaunchBlocker.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/Audio/MusicLaunchBlocker.swift", prefix)
                     .replace("private ", "", 1) for prefix in [
                         "    func syncWithPreferences(", "    private func start(", "    func stop(",
                         "    private func handleLaunch(", "    private func handleMediaKeyEvent("])
           + "}\n}\n")
     middle_click_lifecycle = "".join(
-        declaration("Sources/Vorssaint/Services/MiddleClick/MiddleClickService.swift", prefix)
+        declaration("Sources/Aurel/Services/MiddleClick/MiddleClickService.swift", prefix)
         .replace("private ", "", 1) for prefix in [
             "    private func startMultitouch(", "    private func stopMultitouch(",
             "    private func restartMultitouch(", "    private func installHotplugObserver(",
@@ -784,7 +784,7 @@ def main():
           + "extension MiddleClickTrackpadContract {\nfinal class Service: Fixture {\n"
           + middle_click_lifecycle
           + "}\n}\n")
-    menu_panel = "Sources/Vorssaint/UI/MenuPanel/MenuPanelView.swift"
+    menu_panel = "Sources/Aurel/UI/MenuPanel/MenuPanelView.swift"
     write("MiddleClickPanelCaption.swift", "import Foundation\n"
           + "extension MiddleClickTrackpadContract {\nfinal class Panel: PanelFixture {\n"
           + "".join(declaration(menu_panel, prefix).replace("private ", "", 1) for prefix in [
@@ -792,23 +792,23 @@ def main():
           + "}\n}\n")
     write("RadialMenuProfileDeletion.swift", "import Foundation\n"
           + "extension RadialMenuProfileDeletionContract {\nfinal class Settings: Fixture {\n"
-          + declaration("Sources/Vorssaint/UI/Settings/RadialMenuSettings.swift",
+          + declaration("Sources/Aurel/UI/Settings/RadialMenuSettings.swift",
                         "    private func deleteProfile(").replace("private ", "", 1)
           + "}\n}\n")
     write("RadialFilePicker.swift", "import Foundation\n"
           + "extension RadialFilePickerTests {\nstruct Editor {\n"
           + "let state: ItemState\nvar item: RadialMenuItem {\n"
           + "get { state.item }\nnonmutating set { state.item = newValue }\n}\n"
-          + "".join(declaration("Sources/Vorssaint/UI/Settings/RadialMenuSettings.swift", prefix)
+          + "".join(declaration("Sources/Aurel/UI/Settings/RadialMenuSettings.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    private func choose(applications:", "    private func applyChosen("])
           + "}\n}\n")
-    fan_control = "Sources/Vorssaint/Services/FanControl/FanControlService.swift"
-    fan_panel = "Sources/Vorssaint/UI/MenuPanel"
+    fan_control = "Sources/Aurel/Services/FanControl/FanControlService.swift"
+    fan_panel = "Sources/Aurel/UI/MenuPanel"
     # The popover card draws with the HUD parts and the panel accent; the test
     # target gets just those types, not the AppKit-heavy Theme.
-    hud = "Sources/Vorssaint/UI/MenuPanel/HUDComponents.swift"
-    theme = "Sources/Vorssaint/UI/Theme.swift"
+    hud = "Sources/Aurel/UI/MenuPanel/HUDComponents.swift"
+    theme = "Sources/Aurel/UI/Theme.swift"
     write("FanHUD.swift", "import AppKit\nimport SwiftUI\n"
           + declaration(theme, "enum HUDInk {")
           + declaration(theme, "enum PanelAccent:")
@@ -821,15 +821,15 @@ def main():
           + "        set { self[PanelAccentKey.self] = newValue }\n    }\n"
           + "    var notchPresentation: Bool {\n        get { self[NotchPresentationKey.self] }\n"
           + "        set { self[NotchPresentationKey.self] = newValue }\n    }\n}\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/PanelGraphics.swift", "enum PanelHaptics")
-          + declaration("Sources/Vorssaint/UI/MenuPanel/PanelGraphics.swift", "struct TactilePressStyle:")
+          + declaration("Sources/Aurel/UI/MenuPanel/PanelGraphics.swift", "enum PanelHaptics")
+          + declaration("Sources/Aurel/UI/MenuPanel/PanelGraphics.swift", "struct TactilePressStyle:")
           + "".join((ROOT / fan_panel / name).read_text() for name in ["PanelDisclosure.swift", "PanelTooltip.swift",
                                                                           "InstrumentInk.swift"])
           + "".join(declaration(hud, prefix) for prefix in [
                 "struct PanelTag:", "enum PanelIcon:", "struct PanelIconView:", "private struct ClosingLidShape:",
                 "struct PanelMetaItem:", "struct PanelMetaGrid:", "private struct PanelMetaCell:"])
           # The gauge draws itself in layers of its own, so its file goes whole.
-          + (ROOT / "Sources/Vorssaint/UI/MenuPanel/HeroGauge.swift").read_text())
+          + (ROOT / "Sources/Aurel/UI/MenuPanel/HeroGauge.swift").read_text())
     write("FanControlCard.swift", (ROOT / fan_panel / "FanControlCurveEditor.swift").read_text()
           + "\nextension FanControlResumeContract {\ntypealias FanControlService = Service\n"
           + declaration(fan_panel + "/FanControlSection.swift", "struct FanControlCardContent:")
@@ -840,7 +840,7 @@ def main():
           + "}\n")
     write("FanControlResume.swift", "import Foundation\n"
           + "extension FanControlResumeContract {\n"
-          + declaration("Sources/Vorssaint/Services/FanControl/FanControlXPC.swift", "enum FanControlIPC {")
+          + declaration("Sources/Aurel/Services/FanControl/FanControlXPC.swift", "enum FanControlIPC {")
           + "final class Service: Fixture {\n"
           + declaration(fan_control, "    private enum PendingApply {").replace("private enum", "enum", 1)
           + "    var pendingApply: PendingApply?\n"
@@ -905,17 +905,17 @@ def main():
                         "    private func watchdogTick()", "    private func stopWatchdogIfIdle()",
                         "    private func statusResponse()", "    private func currentSnapshot()"])
           + "}\n}\n")
-    fan_hardware = "Sources/Vorssaint/Services/FanControl/FanControlHardware.swift"
+    fan_hardware = "Sources/Aurel/Services/FanControl/FanControlHardware.swift"
     write("FanControlHardwareContract.swift", "import Foundation\nextension FanControlHardwareContract {\n"
           + declaration(fan_hardware, "enum FanControlHardwareError:")
           + declaration(fan_hardware, "final class FanControlHardware {")
           + "}\n")
     write("NotchAudioLevelLifecycle.swift", "import Combine\nimport Foundation\n"
           + "extension NotchAudioLevelLifecycleContract {\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchAudioLevelService.swift",
+          + declaration("Sources/Aurel/Services/Notch/NotchAudioLevelService.swift",
                         "final class NotchAudioLevelService:")
           + "}\n")
-    clipboard = "Sources/Vorssaint/Services/Clipboard/ClipboardHistoryService.swift"
+    clipboard = "Sources/Aurel/Services/Clipboard/ClipboardHistoryService.swift"
     clipboard_lines = (ROOT / clipboard).read_text().splitlines(keepends=True)
     pending_restore = [line for line in clipboard_lines if line.startswith("    private var pendingRestore:")]
     if len(pending_restore) != 1:
@@ -945,7 +945,7 @@ def main():
           + "}\n}\n")
     write("ClipboardCommandBarUpdates.swift", "import Combine\nimport Foundation\nextension ClipboardPreviewContract {\n"
           + "final class CommandSearch: CommandSearchFixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/CommandBar/CommandBarService.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/CommandBar/CommandBarService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    private func observeClipboardSearch(", "    private func refreshClipboardSearch(",
                         "    private func stopClipboardSearch("])
@@ -972,7 +972,7 @@ def main():
           + "enum ClipboardImageStore { static func store(_ data: Data) -> String? { \"stored.png\" } }\n"
           + "func setEntries(_ values: [ClipboardHistoryEntry]) { entries = values }\n"
           + "}\n}\n")
-    bar = "Sources/Vorssaint/Services/CommandBar/CommandBarService.swift"
+    bar = "Sources/Aurel/Services/CommandBar/CommandBarService.swift"
     service = (ROOT / bar).read_text()
     pins = service.index("        var byKey = Dictionary(offerable.map")
     end = service.index("        if !pinnedRows.isEmpty", pins)
@@ -993,29 +993,29 @@ def main():
                         "    private func restoreSuspendedInputSource("])
           + "}\n}\n")
     write("NotchInputSource.swift", "import Foundation\nextension CommandBarInputSourceContract.Island {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Notch/NotchService.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/Notch/NotchService.swift", prefix)
                     .replace("    private ", "    ", 1) for prefix in [
                         "    func noteOwnInputSourceSwitch(", "    private func inputSourceChanged("])
           + "}\n")
     write("CommandBarKillProcessOrder.swift", "import Foundation\n"
           + "extension CommandBarKillProcessOrderContract {\nfinal class Service: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarService.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarService.swift",
                         "    private func loadKillProcessEntries(").replace("private func", "func", 1)
           + "}\n}\nextension CommandBarKillProcessOrderContract.Processes {\n"
-          + declaration("Sources/Vorssaint/Services/KillProcess/KillProcessService.swift",
+          + declaration("Sources/Aurel/Services/KillProcess/KillProcessService.swift",
                         "    var sortedEntries:")
           + "}\n")
     write("CommandBarTermination.swift", "import AppKit\nimport Foundation\n"
           + "extension CommandBarTerminationContract {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/App/AppDelegate.swift", "    func applicationShouldTerminate(")
+          + declaration("Sources/Aurel/App/AppDelegate.swift", "    func applicationShouldTerminate(")
           + "}\n}\n")
-    feature_runtime = "Sources/Vorssaint/App/FeatureRuntime.swift"
+    feature_runtime = "Sources/Aurel/App/FeatureRuntime.swift"
     write("FinderRelaunch.swift", "import Foundation\n"
           + "extension CommandBarTerminationContract {\nfinal class RelaunchHost: RelaunchFixture {\n"
           + declaration(feature_runtime, "    func relaunchApp(")
           + declaration(feature_runtime, "    func prepareRelaunchIfRequested(")
           + "}\n}\n")
-    ports = "Sources/Vorssaint/Services/PortManager/PortManagerService.swift"
+    ports = "Sources/Aurel/Services/PortManager/PortManagerService.swift"
     write("PortManagerRefresh.swift", "import Darwin\nimport Foundation\n"
           + "extension PortManagerRefreshTests {\nfinal class Service: Fixture {\n"
           + declaration(ports, "    func refresh(")
@@ -1024,15 +1024,15 @@ def main():
           + "}\n}\n")
     write("URLCleanerPoll.swift", "import Foundation\n"
           + "extension RepositoryFeatureTests.URLCleanerPollHost {\n"
-          + declaration("Sources/Vorssaint/Services/URLCleanerService.swift",
+          + declaration("Sources/Aurel/Services/URLCleanerService.swift",
                         "    private static func pollPasteboard(").replace("private static", "static", 1)
           + "}\n")
     write("ProcessName.swift", "import Foundation\n"
           + "extension ProcessNameContract {\nfinal class Lookup: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/ResponsibleProcess.swift", "    static func displayName(")
+          + declaration("Sources/Aurel/Services/ResponsibleProcess.swift", "    static func displayName(")
           + "}\n}\n")
-    disk_sampler = "Sources/Vorssaint/Services/Metrics/DiskSampler.swift"
-    disk_alerts = "Sources/Vorssaint/Services/SystemMonitor/MonitorAlertService.swift"
+    disk_sampler = "Sources/Aurel/Services/Metrics/DiskSampler.swift"
+    disk_alerts = "Sources/Aurel/Services/SystemMonitor/MonitorAlertService.swift"
     evaluate_disk = declaration(disk_alerts, "    private func evaluateDisk(").replace("private func", "func", 1)
     if evaluate_disk.count("now: Date()") != 2:
         raise ValueError("Expected clocks for disk evaluation and notification completion")
@@ -1051,10 +1051,10 @@ def main():
           + evaluate_disk.replace("now: Date()", "now: Self.now") + "}\n")
     write("SystemMonitorCPU.swift", "import Darwin\nimport Foundation\n"
           + "extension SystemMonitorCPUTests {\nfinal class Monitor: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/SystemMonitor/SystemMonitor.swift",
+          + declaration("Sources/Aurel/Services/SystemMonitor/SystemMonitor.swift",
                         "    private func readCPUUsage(").replace("private func", "func", 1)
           + "}\n}\n")
-    monitor = "Sources/Vorssaint/Services/SystemMonitor/SystemMonitor.swift"
+    monitor = "Sources/Aurel/Services/SystemMonitor/SystemMonitor.swift"
     write("SystemMonitorPlan.swift", "import Foundation\n"
           + "extension SystemMonitorPlanTests {\n"
           + declaration(monitor, "struct SystemMonitorPanelNeeds")
@@ -1064,25 +1064,25 @@ def main():
           + "}\n"
           # What the panel and its details ask the monitor for, as shipped.
           + "enum MetricDetailKind {\n"
-          + "\n".join(line for line in declaration("Sources/Vorssaint/UI/MenuPanel/MetricDetailView.swift",
+          + "\n".join(line for line in declaration("Sources/Aurel/UI/MenuPanel/MetricDetailView.swift",
                                                    "enum MetricDetailKind:").splitlines()
                       if line.startswith("    case "))
-          + "\n" + declaration("Sources/Vorssaint/UI/MenuPanel/MetricDetailView.swift", "    var monitorNeeds:",
+          + "\n" + declaration("Sources/Aurel/UI/MenuPanel/MetricDetailView.swift", "    var monitorNeeds:",
                                scope="enum MetricDetailKind:")
           + "}\nfinal class Panel: PanelFixture {\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/MenuPanelView.swift",
+          + declaration("Sources/Aurel/UI/MenuPanel/MenuPanelView.swift",
                         "    private var monitorNeeds:").replace("private var", "var", 1)
           + "}\n}\n")
     write("SystemSectionBreakdown.swift", "import Foundation\n"
           + "extension SystemSectionBreakdownTests {\nfinal class Section: Fixture {\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/SystemSection.swift",
+          + declaration("Sources/Aurel/UI/MenuPanel/SystemSection.swift",
                         "    private func refreshBreakdown(").replace("private func", "func", 1)
-          + declaration("Sources/Vorssaint/UI/MenuPanel/SystemSection.swift",
+          + declaration("Sources/Aurel/UI/MenuPanel/SystemSection.swift",
                         "    private func toggleCPUApps(").replace("private func", "func", 1)
           + "}\n}\n")
-    uninstall = "Sources/Vorssaint/Services/Uninstall/AppUninstaller.swift"
-    for host, path in [("Settings", "Sources/Vorssaint/UI/Settings/URLCleanerSettings.swift"),
-                       ("Panel", "Sources/Vorssaint/UI/MenuPanel/PanelURLCleanerView.swift")]:
+    uninstall = "Sources/Aurel/Services/Uninstall/AppUninstaller.swift"
+    for host, path in [("Settings", "Sources/Aurel/UI/Settings/URLCleanerSettings.swift"),
+                       ("Panel", "Sources/Aurel/UI/MenuPanel/PanelURLCleanerView.swift")]:
         write(f"URLCleanerManual{host}.swift", "import Foundation\n"
               + f"extension RepositoryFeatureTests.URLCleanerManual{host} {{\n"
               + "".join(declaration(path, prefix).replace("private ", "", 1)
@@ -1099,15 +1099,15 @@ def main():
           + declaration(clipboard, "    private var historySessionIsActive:")
           + declaration(clipboard, "    var canCopyFromCommandBar:")
           + declaration(clipboard, "    private var anotherWindowHasKeys:").replace("private var", "var", 1)
-          + declaration("Sources/Vorssaint/Services/Clipboard/ClipboardHistoryService.swift",
+          + declaration("Sources/Aurel/Services/Clipboard/ClipboardHistoryService.swift",
                         "    private func pasteIntoPreviousApp(").replace("private func", "func", 1)
-          + "".join(declaration("Sources/Vorssaint/Services/Clipboard/ClipboardHistoryService.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/Clipboard/ClipboardHistoryService.swift", prefix)
                     .replace("private func", "func", 1)
                     for prefix in ["    private func afterShelfLeaves(", "    private func shelfDidLeave(",
                                    "    private func pasteStillLands("])
           + "}\n")
     write("ClipboardEntryMenu.swift", "import Foundation\nextension ClipboardPlainPasteTests.Menu {\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/ClipboardQuickPanelView.swift",
+          + declaration("Sources/Aurel/UI/MenuPanel/ClipboardQuickPanelView.swift",
                         "    private func entryActions(")
               .replace("private func", "@ClipboardPlainPasteTests.MenuBuilder func", 1)
               .replace("some View", "[ClipboardPlainPasteTests.Item]")
@@ -1127,7 +1127,7 @@ def main():
           + declaration(clipboard, "private final class ClipboardPanelSizeLimit").replace(
               "private final class", "final class", 1)
           + "}\n")
-    paste_plain = "Sources/Vorssaint/Services/QuickTools/PastePlainService.swift"
+    paste_plain = "Sources/Aurel/Services/QuickTools/PastePlainService.swift"
     write("PastePlain.swift", "import AppKit\nimport UniformTypeIdentifiers\n"
           + "extension PastePlainTests {\nfinal class Service: Fixture {\n"
           + "".join(declaration(paste_plain, prefix).replace("private func", "func", 1)
@@ -1135,20 +1135,20 @@ def main():
                                    "    func releaseForStandardPaste()",
                                    "    static func plainText("])
           + "}\n}\nextension PastePlainTests.OriginalPasteHost {\n"
-          + declaration("Sources/Vorssaint/Services/TransientPaste.swift", "    func pasteCurrentContents(")
+          + declaration("Sources/Aurel/Services/TransientPaste.swift", "    func pasteCurrentContents(")
           + "}\n")
     write("URLCleanerSiteSwitch.swift", "import Foundation\n"
           + "extension RepositoryFeatureTests.URLCleanerSiteSwitchHost {\n"
-          + "".join(declaration("Sources/Vorssaint/UI/Settings/URLCleanerSettings.swift",
+          + "".join(declaration("Sources/Aurel/UI/Settings/URLCleanerSettings.swift",
                                 prefix).replace("private ", "", 1)
                     for prefix in ["    private func addSite(", "    private func setSite(", "    private func remove("])
           + "}\n")
     write("ClipboardSource.swift", "import Foundation\n"
           + "extension ClipboardFeatureTests.SourceHost {\n"
-          + declaration("Sources/Vorssaint/Services/Clipboard/ClipboardIgnoredApps.swift",
+          + declaration("Sources/Aurel/Services/Clipboard/ClipboardIgnoredApps.swift",
                         "    func sourceSinceLastCheck(")
           + "}\n")
-    disk_image = "Sources/Vorssaint/Services/DiskImageInstaller/DiskImageInstallerService.swift"
+    disk_image = "Sources/Aurel/Services/DiskImageInstaller/DiskImageInstallerService.swift"
     write("DiskImageHomebrew.swift", "import Foundation\nimport Darwin\nextension DiskImageHomebrewTests {\n"
           + "".join(declaration(disk_image, prefix).replace("private struct", "struct", 1)
                     for prefix in ["    private struct FileIdentity:", "    private struct Candidate {",
@@ -1159,7 +1159,7 @@ def main():
                                    "    private static func isHomebrewImage(",
                                    "    private static func fileIdentity(", "    private static func validBundle("])
           + "}\n}\n")
-    cleaner = "Sources/Vorssaint/Services/URLCleanerService.swift"
+    cleaner = "Sources/Aurel/Services/URLCleanerService.swift"
     write("URLCleanerRewrite.swift", "import AppKit\n"
           + "extension ClipboardFeatureTests.URLCleanerHost {\n"
           + "".join(declaration(cleaner, prefix).replace("private static", "static", 1) for prefix in [
@@ -1171,10 +1171,10 @@ def main():
           + "}\n")
     write("CommandBarCatalogBuild.swift", "import Foundation\n"
           + "extension CommandBarFeatureTests.CatalogBuildHost {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift",
                         "    static func build(")
           + "}\n")
-    catalog_source = "Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift"
+    catalog_source = "Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift"
     write("CommandBarMicrophone.swift", "import Foundation\nimport Combine\n"
           + "extension CommandBarMicMuteTests.CommandBarCatalog {\n"
           + "static func build(automationDenied: Bool) -> [CommandBarEntry] {\n"
@@ -1184,50 +1184,50 @@ def main():
           + "".join(declaration(bar, prefix).replace("private ", "", 1) for prefix in [
               "    private func rebuildCatalog(", "    private func scheduleAnswerRefresh(",
               "    private func browseGroup("])
-          + declaration("Sources/Vorssaint/UI/CommandBar/CommandBarView.swift", "    private func accessibilityLabel(")
+          + declaration("Sources/Aurel/UI/CommandBar/CommandBarView.swift", "    private func accessibilityLabel(")
               .replace("private ", "", 1)
           + "}\n")
     write("CommandBarCatalogSearch.swift", "import AppKit\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift",
                         "struct CommandBarEntry:")
           + "enum CommandBarCatalogSearch {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift",
                         "    static func includingEnglishNames(")
           + "}\n")
     write("CommandBarCopyAnswer.swift", "import AppKit\n"
           + "extension CommandBarFeatureTests.CopyAnswerHost {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift",
                         "    static func answerEntry(")
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift",
                         "    private static func copyAnswer(").replace("private static", "static", 1)
           + "}\nextension CommandBarFeatureTests.CopyAnswerHost.Completion {\n"
           + declaration(bar, "    func completeSelection(")
           + "}\n")
     write("CommandBarRunScript.swift", "import Foundation\n"
           + "extension CommandBarFeatureTests.ScriptRunHost {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift",
                         "    private static func runScript(").replace("private static", "static", 1)
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarScriptRunner.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarScriptRunner.swift",
                         "final class CommandBarScriptRunner {")
           + "}\n")
     write("CommandBarSelection.swift", "import Foundation\nextension CommandBarSelectionTests {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarSupport.swift", "enum CommandBarText {")
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarSupport.swift", "enum CommandBarText {")
           + "final class Catalog: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift",
                         "    static func selectionEntries(")
           + "}\n}\n")
     write("CommandBarBrightness.swift", "import AppKit\n"
           + "extension CommandBarFeatureTests.BrightnessHost {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift",
                         "    private static func applyBrightness(").replace("private static", "static", 1)
           + "}\n")
     write("PointerScreen.swift", "import AppKit\n"
           + "extension PointerScreenContract.Screen {\n"
-          + declaration("Sources/Vorssaint/Core/AppKitExtensions.swift", "    static var withMouse:")
+          + declaration("Sources/Aurel/Core/AppKitExtensions.swift", "    static var withMouse:")
           + "}\n")
     write("CommandBarEmojiBodies.swift", "import Foundation\n"
           + "extension CommandBarEmojiContract.Catalog {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift",
                         "    static func emojiEntries(")
           + "}\nextension CommandBarEmojiContract.Service {\n"
           + "".join(declaration(bar, prefix).replace("private func", "func", 1)
@@ -1236,7 +1236,7 @@ def main():
                                    "    private func finish("])
           + "}\n")
     write("MixedStateCheckbox.swift", "import AppKit\nimport SwiftUI\n"
-          + declaration("Sources/Vorssaint/UI/SharedUI.swift", "struct MixedStateCheckbox:"))
+          + declaration("Sources/Aurel/UI/SharedUI.swift", "struct MixedStateCheckbox:"))
     write("UninstallerFlow.swift", "import AppKit\nimport Carbon.HIToolbox\nimport Combine\n"
           + "extension UninstallerFlowTests {\n"
           + declaration(uninstall, "    enum Phase:")
@@ -1259,7 +1259,7 @@ def main():
               "    private func confirmUninstallReview(",
               "    private func finishUninstallReview()"])
           + "}\n}\nextension UninstallerFlowTests.Finder {\n"
-          + declaration("Sources/Vorssaint/Services/Finder/FinderCutPaste.swift", "    static func selectionURLs(")
+          + declaration("Sources/Aurel/Services/Finder/FinderCutPaste.swift", "    static func selectionURLs(")
           + "}\n")
     # Run the whole selection and removal model. Only the platform inputs and
     # the final Trash destination are redirected into the disposable home.
@@ -1279,14 +1279,14 @@ def main():
         trash_model = trash_model.replace(system, fixture)
     write("UninstallerTrash.swift", "import AppKit\nimport Combine\nimport CoreServices\nimport Security\n"
           + "extension UninstallerTrashTests {\n" + trash_model
-          + "enum Watcher {\n" + declaration("Sources/Vorssaint/Services/Uninstall/TrashAppWatcher.swift",
+          + "enum Watcher {\n" + declaration("Sources/Aurel/Services/Uninstall/TrashAppWatcher.swift",
                                             "    private func offer(").replace("private func offer(", "static func offer(")
           + "}\nfinal class Delegate: WindowHost {\n"
-          + declaration("Sources/Vorssaint/App/AppDelegate.swift", "    func openUninstaller(for ")
+          + declaration("Sources/Aurel/App/AppDelegate.swift", "    func openUninstaller(for ")
           + "}\n}\n")
-    homebrew = "Sources/Vorssaint/Services/Homebrew/HomebrewManager.swift"
+    homebrew = "Sources/Aurel/Services/Homebrew/HomebrewManager.swift"
     write("AppUpdatesOperationLog.swift", "extension HomebrewOperationLogRetentionTests.Updates {\n"
-          + declaration("Sources/Vorssaint/UI/AppUpdates/AppUpdatesListView.swift",
+          + declaration("Sources/Aurel/UI/AppUpdates/AppUpdatesListView.swift",
                         "    private var operationLog:").replace("private var", "var", 1)
           + "}\n")
     write("HomebrewOwnership.swift", "import Foundation\n"
@@ -1313,10 +1313,10 @@ def main():
                         "    func hasStoredApplicationState(",
                         "    func removeApplicationState("])
           + "}\n}\n")
-    dock = "Sources/Vorssaint/Services/DockPreview/DockPreviewService.swift"
+    dock = "Sources/Aurel/Services/DockPreview/DockPreviewService.swift"
     write("DockPreviewScroll.swift", "import AppKit\nimport SwiftUI\n"
           + "extension DockPreviewScrollTests {\n"
-          + declaration("Sources/Vorssaint/UI/Switcher/DockPreviewPanelView.swift",
+          + declaration("Sources/Aurel/UI/Switcher/DockPreviewPanelView.swift",
                         "private struct DockPreviewPanelContent:").replace("private struct", "struct", 1)
           + "}\n")
     write("DockPreviewPosition.swift", "import AppKit\nimport Combine\nimport Foundation\n"
@@ -1397,7 +1397,7 @@ def main():
                                    "    private func clampedPanelFrame("])
           + "}\n")
     write("DockPreviewFrameRetry.swift", "import Foundation\nextension DockPreviewFrameRestorationTests {\n"
-          + declaration("Sources/Vorssaint/Services/DockPreview/DockPreviewFrameRestoration.swift",
+          + declaration("Sources/Aurel/Services/DockPreview/DockPreviewFrameRestoration.swift",
                         "    private static func restore(").replace("private static func", "static func", 1)
           + "}\n")
     write("DockPreviewScope.swift", "import Foundation\nextension DockPreviewScopeTests.Service {\n"
@@ -1405,12 +1405,12 @@ def main():
                     for prefix in ["    private func syncSpaceObservation()",
                                    "    private func stopSpaceObservation()"])
           + "}\nextension DockPreviewScopeTests.WindowEnumerator {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift",
+          + declaration("Sources/Aurel/Services/Switcher/WindowEnumerator.swift",
                         "    static func dockPreviewMayActivate(")
           + "}\n")
     write("PreviewCapturePause.swift", "import Foundation\n"
           + "extension SwitcherModelFeatureTests.PreviewProvider {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowPreviewProvider.swift",
+          + declaration("Sources/Aurel/Services/Switcher/WindowPreviewProvider.swift",
                         "    private static func captureIsPaused(").replace("private static", "static", 1)
           + "}\n")
     write("DockAutohideInput.swift", "import CoreGraphics\nimport Foundation\nextension DockAutohideHoldTests.Service {\n"
@@ -1427,17 +1427,17 @@ def main():
     # the defaults it reads are fixtures.
     # Production Catalog target/releaseItems, Command Bar settings projection,
     # and SettingsModel search extracted against injectable test state.
-    catalog_file = "Sources/Vorssaint/UI/Settings/Catalog/Catalog.swift"
+    catalog_file = "Sources/Aurel/UI/Settings/Catalog/Catalog.swift"
     catalog_lines = (ROOT / catalog_file).read_text().splitlines()
     tool_by_id = next(line for line in catalog_lines if line.startswith("    func tool(_ id: String) -> Tool?"))
     tool_for_feature = next(line for line in catalog_lines
                             if line.startswith("    func tool(for feature: AppFeature) -> Tool?"))
-    feature_switch_file = "Sources/Vorssaint/UI/Settings/Catalog/FeatureSwitch.swift"
-    settings_model_file = "Sources/Vorssaint/UI/Settings/Window/SettingsModel.swift"
+    feature_switch_file = "Sources/Aurel/UI/Settings/Catalog/FeatureSwitch.swift"
+    settings_model_file = "Sources/Aurel/UI/Settings/Window/SettingsModel.swift"
     write("SettingsTabs.swift", "import Foundation\nenum SettingsModel {\n"
           + declaration(settings_model_file, "    enum Place: Equatable, Codable {")
           + declaration(settings_model_file, "    enum Item: Equatable {")
-          + "}\n" + (ROOT / "Sources/Vorssaint/UI/Settings/Window/SettingsTabs.swift").read_text())
+          + "}\n" + (ROOT / "Sources/Aurel/UI/Settings/Window/SettingsTabs.swift").read_text())
     write("CatalogRouting.swift", "import Foundation\nimport SwiftUI\n"
           + "final class CatalogTestState {\n"
           + "    static var isAvailable: (AppFeature) -> Bool = { _ in true }\n"
@@ -1488,7 +1488,7 @@ def main():
           + declaration(settings_model_file, "extension Setting {")
           + declaration(settings_model_file, "extension Control {")
           + "extension SettingsFeatureTests.SearchCommands {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Aurel/Services/CommandBar/CommandBarCatalog.swift",
                         "    private static func catalogSettingsEntries(")
               .replace("private static func", "static func", 1)
           + "}\nextension SettingsFeatureTests.SearchModel {\n"
@@ -1498,11 +1498,11 @@ def main():
           + declaration(settings_model_file, "    private func search(_ query: String) -> [Item] {")
               .replace("    private func search(", "    func search(", 1)
           + "}\n")
-    wheel_tap = declaration("Sources/Vorssaint/Services/ScrollInverter.swift", "    private func handle(type:",
+    wheel_tap = declaration("Sources/Aurel/Services/ScrollInverter.swift", "    private func handle(type:",
                             scope="final class ScrollInverter:")
     if wheel_tap.count("AppFeature.linearScroll.isAvailable") != 1:
         raise ValueError("Expected one linear scrolling availability read in ScrollInverter.handle")
-    wheel = "Sources/Vorssaint/Services/ScrollInverter.swift"
+    wheel = "Sources/Aurel/Services/ScrollInverter.swift"
     wheel_lifecycle = declaration(wheel, "    func syncWithPreferences()").replace(
         "ScrollDirectionPreferences()", "ScrollDirectionPreferences(defaults: UserDefaults.standard)")
     for setting in ["linearScrollWanted", "scrollSpeedWanted"]:
@@ -1511,17 +1511,17 @@ def main():
     write("LinearScrollTap.swift", "import CoreGraphics\nimport Foundation\nextension LinearScrollTapTests.Inverter {\n"
           + wheel_lifecycle + wheel_tap.replace("private func", "func", 1)
                      .replace("AppFeature.linearScroll.isAvailable", "AppFeature.linearScroll.isAvailable(in: defaults)")
-          + declaration("Sources/Vorssaint/Services/ScrollInverter.swift", "    func consumeZoom(")
-          + "".join(declaration("Sources/Vorssaint/Services/ScrollInverter.swift", prefix)
+          + declaration("Sources/Aurel/Services/ScrollInverter.swift", "    func consumeZoom(")
+          + "".join(declaration("Sources/Aurel/Services/ScrollInverter.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    private func postPinchZoomLocked(", "    private func endPinchZoomLocked()"])
-          + declaration("Sources/Vorssaint/Services/ScrollInverter.swift", "    static func directionApplied(to event:",
+          + declaration("Sources/Aurel/Services/ScrollInverter.swift", "    static func directionApplied(to event:",
                         scope="final class ScrollInverter:")
           + "}\nextension LinearScrollTapTests.SideWheel {\n"
-          + declaration("Sources/Vorssaint/Services/MouseButtons/MouseButtonShortcutService.swift",
+          + declaration("Sources/Aurel/Services/MouseButtons/MouseButtonShortcutService.swift",
                         "    private func sideWheelInput(for event:").replace("private func", "func", 1)
           + "}\n")
-    mouse_buttons = "Sources/Vorssaint/Services/MouseButtons/MouseButtonShortcutService.swift"
+    mouse_buttons = "Sources/Aurel/Services/MouseButtons/MouseButtonShortcutService.swift"
     spaces_replay = declaration(mouse_buttons, "    private func replaySpacesPress(").replace("private func", "func", 1)
     write("MouseSpacesGestureTap.swift", "import AppKit\nimport ApplicationServices\nimport CoreGraphics\n"
           + "extension MouseSpacesGestureTapTests.Service {\n"
@@ -1536,11 +1536,11 @@ def main():
                          .replace("pressedButtons: NSEvent.pressedMouseButtons", "pressedButtons: pressedButtons")
                          .replace("down.post(tap: .cgSessionEventTap)", "recordReplay(down)")
           + "}\n")
-    smooth = "Sources/Vorssaint/Services/SmoothScrollService.swift"
-    selection = "Sources/Vorssaint/Services/QuickTools/ScreenshotSelectionController.swift"
+    smooth = "Sources/Aurel/Services/SmoothScrollService.swift"
+    selection = "Sources/Aurel/Services/QuickTools/ScreenshotSelectionController.swift"
     write("ScrollZoomFocus.swift", "import AppKit\nimport ApplicationServices\n"
           + "extension ScrollZoomFocusTests {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowActivator.swift", "    static func focusWindow(")
+          + declaration("Sources/Aurel/Services/Switcher/WindowActivator.swift", "    static func focusWindow(")
           + "}\n")
     smooth_handler = declaration(smooth, "    private func handle(type:").replace("private func", "func", 1)
     smooth_handler = smooth_handler.replace("AppFeature.smoothScroll.isAvailable", "AppFeature.smoothScroll.isAvailable(in: UserDefaults.standard)")
@@ -1561,13 +1561,13 @@ def main():
           + "}\n")
     write("KeyboardDebounceTap.swift", "import ApplicationServices\nimport CoreGraphics\nimport Foundation\n"
           + "extension KeyboardDebounceTapTests.Service {\n"
-          + declaration("Sources/Vorssaint/Services/KeyboardDebounce/KeyboardDebounceService.swift",
+          + declaration("Sources/Aurel/Services/KeyboardDebounce/KeyboardDebounceService.swift",
                         "    private func handle(type:").replace("private func", "func", 1)
           + "}\n")
     # Entire input/mute services retain their production control flow. Only
     # visibility, scheduling, defaults and HAL transport are replaced by fixtures.
-    input_source = "Sources/Vorssaint/Services/Audio/AudioInputDeviceManager.swift"
-    mute_source = "Sources/Vorssaint/Services/QuickTools/MicMuteService.swift"
+    input_source = "Sources/Aurel/Services/Audio/AudioInputDeviceManager.swift"
+    mute_source = "Sources/Aurel/Services/QuickTools/MicMuteService.swift"
     input_bodies = (declaration(input_source, "struct MixerInputDevice:")
                     + declaration(input_source, "final class AudioInputDeviceManager:")
                     + declaration(mute_source, "final class MicMuteService:"))
@@ -1580,7 +1580,7 @@ def main():
         input_bodies = input_bodies.replace("AudioObject" + operation + "(", "HAL." + operation + "(")
     write("MixerInputVolume.swift", "import Foundation\nimport Combine\nimport CoreAudio\nimport AudioToolbox\n"
           + "extension MixerInputVolumeContract {\n" + input_bodies + "}\n")
-    mixer = "Sources/Vorssaint/Services/Audio/AppVolumeMixer.swift"
+    mixer = "Sources/Aurel/Services/Audio/AppVolumeMixer.swift"
     tap_scope = "private final class TapGainEngine:"
     tap_init = declaration(mixer, "    init?(objects:", scope=tap_scope)
     callback_start = "guard AudioDeviceCreateIOProcIDWithBlock(&ioProc, aggregateID, nil, { now, input, _, output, _ in\n"
@@ -1632,7 +1632,7 @@ def main():
           + "}\n")
     write("NotchAudioRing.swift", "import CoreAudio\nimport Foundation\n"
           + "extension NotchAudioRingContract {\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchAudioLevelService.swift",
+          + declaration("Sources/Aurel/Services/Notch/NotchAudioLevelService.swift",
                         "private final class NotchAudioRing {").replace("private final class", "final class", 1)
           + "}\n")
     write("SoundOutputSwitch.swift", "import Foundation\n"
@@ -1726,7 +1726,7 @@ def main():
           + "}\n}\n"
           + "extension MixerOutputAdjustmentContract.Panel {\n"
           + "typealias NotchService = MixerOutputAdjustmentContract.NotchService\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/MixerSection.swift", "    private func setSystemOutputVolume(")
+          + declaration("Sources/Aurel/UI/MenuPanel/MixerSection.swift", "    private func setSystemOutputVolume(")
             .replace("private func", "func", 1)
           + "}\n")
     write("MixerHeadphonesDisconnect.swift", "import CoreAudio\nimport Foundation\n"
@@ -1738,7 +1738,7 @@ def main():
           + "}\n")
     write("NotchVolumeRouting.swift", "import Foundation\nimport CoreGraphics\n"
           + "extension NotchVolumeRoutingTests {\nfinal class Service: State {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/Audio/PreciseVolumeRollerService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    private func routeVolumeKey(", "    private func routeNativeOutputKey(",
                         "    private func noteNativeVolumeKey(",
@@ -1747,7 +1747,7 @@ def main():
                         "    private func applyMonitorVolumeKey(", "    private func playFeedbackIfReady(",
                         "    private static func playVolumeClick("])
           + "}\n}\n")
-    mixer_section = "Sources/Vorssaint/UI/MenuPanel/MixerSection.swift"
+    mixer_section = "Sources/Aurel/UI/MenuPanel/MixerSection.swift"
     write("MixerPercentKey.swift", "import AppKit\nimport SwiftUI\nextension MixerPercentKeyTests {\nfinal class Coordinator: Fixture {\n"
           + "".join(declaration(mixer_section, prefix).replace("private func", "func", 1) for prefix in [
               "        private func startMonitoringEscape()", "        private func finish(",
@@ -1756,7 +1756,7 @@ def main():
           + "".join(declaration(mixer_section, prefix).replace("private func", "func", 1) for prefix in [
               "    private func beginEditing()", "    private func commit() -> Bool"])
           + "}\n}\n")
-    cleaner = "Sources/Vorssaint/Services/Cleaner/JunkCleaner.swift"
+    cleaner = "Sources/Aurel/Services/Cleaner/JunkCleaner.swift"
     write("CleanerEligibilityBodies.swift", "import Foundation\nextension CleanerEligibilityTests {\n"
           + declaration(cleaner, "    struct Item:")
           + declaration(cleaner, "    private static let leftoverRoots:", closing="]")
@@ -1790,13 +1790,13 @@ def main():
               "    func scan(", "    func cleanSelected(",
               "    func setInclude(_ include: Bool, for id:"])
           + "}\nfinal class Schedule: ScheduleState {\ntypealias JunkCleaner = Scanner\n"
-          + declaration("Sources/Vorssaint/Services/Cleaner/CleanerScheduler.swift",
+          + declaration("Sources/Aurel/Services/Cleaner/CleanerScheduler.swift",
                         "    private func runAutomaticCleanup()")
             .replace("private func", "func", 1)
             .replace(".receive(on: DispatchQueue.main)\n            .sink {", ".sinkOnQueue {", 1)
           + "}\n}\n")
 
-    super_key = "Sources/Vorssaint/Services/SuperKey/SuperKeyService.swift"
+    super_key = "Sources/Aurel/Services/SuperKey/SuperKeyService.swift"
     write("SuperKeyTap.swift", "import AppKit\nimport Carbon.HIToolbox\nimport CoreGraphics\nimport Foundation\n"
           + declaration(super_key, "enum SuperKeyMappingResult:")
           + "extension SuperKeyTapContract.State {\n"
@@ -1828,7 +1828,7 @@ def main():
             .replace("CGEvent.tapCreate(", "Tap.create(")
             .replace("CGEvent.tapIsEnabled(", "Tap.isEnabled(").replace("CGEvent.tapEnable(", "Tap.enable(")
           + "}\nfinal class ShortcutRecordingTap: RecordingState {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/ShortcutRecordingTap.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/ShortcutRecordingTap.swift", prefix)
                     .replace("private static func", "static func", 1)
                     for prefix in ["    static func begin(", "    static func resetSuperKey()", "    private static func handle("])
             .replace("MainHandledTap.create(", "Tap.create(")
@@ -1838,7 +1838,7 @@ def main():
     # keyboard and no run loop. Only the environment the bodies touch changes;
     # the drain logic itself — held-key routing, generation guards, settling — is read
     # from production on every build.
-    tap = "Sources/Vorssaint/Services/ShortcutRecordingTap.swift"
+    tap = "Sources/Aurel/Services/ShortcutRecordingTap.swift"
     # Avoid a #fileID collision with the production path in #sourceLocation.
     (OUTPUT / "ShortcutRecordingTap.swift").unlink(missing_ok=True)
     write("ShortcutRecordingTapContract.swift", "import ApplicationServices\nimport Carbon.HIToolbox\n"
@@ -1890,27 +1890,27 @@ def main():
 
     write("CleanerLastRun.swift", "import Foundation\nextension CleanerLastRunContract {\n"
           + "final class Scheduler: SchedulerState {\n"
-          + declaration("Sources/Vorssaint/Services/Cleaner/CleanerScheduler.swift", "    private func finishRun(")
+          + declaration("Sources/Aurel/Services/Cleaner/CleanerScheduler.swift", "    private func finishRun(")
             .replace("private func", "func", 1)
           + "}\nfinal class Card: CardState {\n"
-          + declaration("Sources/Vorssaint/UI/Cleaner/CleanerView.swift", "    private var lastRunLine:")
+          + declaration("Sources/Aurel/UI/Cleaner/CleanerView.swift", "    private var lastRunLine:")
             .replace("private var", "var", 1)
           + "}\n}\n")
 
-    updates = "Sources/Vorssaint/Services/AppUpdates/AppUpdatesService.swift"
+    updates = "Sources/Aurel/Services/AppUpdates/AppUpdatesService.swift"
     write("AppUpdateHandoff.swift", "import Foundation\nextension AppUpdateHandoffTests {\n"
           + "final class Service: State {\n"
           + "".join(declaration(updates, prefix).replace("private func", "func", 1)
                     for prefix in ["    var updateHandoffPending:", "    private func handOff(",
                                    "    func applicationBecameActive()", "    func consumeUpdateHandoffReturn()"])
           + "}\n}\n")
-    loader = "Sources/Vorssaint/Services/AppUpdates/AppUpdateFeedLoader.swift"
+    loader = "Sources/Aurel/Services/AppUpdates/AppUpdateFeedLoader.swift"
     # Only the network configuration, clock and declaration visibility change.
     # The loader, batch loop, catalog matching and fallback resolution stay verbatim.
     write("AppUpdates.swift", "import Foundation\nimport Darwin\nextension AppUpdatesContract {\n"
           + declaration(loader, "final class AppUpdateFeedLoader:")
           + "final class Service {\nlet workQueue = DispatchQueue(label: \"app-updates.contract\")\n"
-          + "let clock = Clock()\nstatic let ownPackageTokens: Set<String> = [\"vorssaint\", \"vorssaint@beta\", \"vorssaint-beta\"]\n"
+          + "let clock = Clock()\nstatic let ownPackageTokens: Set<String> = [\"aurel\", \"aurel@beta\", \"aurel-beta\"]\n"
           + "static let onlineCatalogCacheLifetime: TimeInterval = 60 * 60\n"
           + "var onlineCatalogCache: (loadedAt: Foundation.Date, entries: [AppUpdatesSupport.CatalogEntry])?\n"
           + "lazy var catalogSession = URLSession(configuration: URLSessionConfiguration.ephemeral)\n"
@@ -1958,7 +1958,7 @@ def main():
           + declaration(adapter_entry, "func playbackPosition(").replace("func playbackPosition", "static func playbackPosition", 1)
           + declaration(adapter_entry, "func settlePosition(").replace("func settlePosition", "static func settlePosition", 1)
           + "}\n")
-    usage = "Sources/Vorssaint/Services/SystemMonitor/ProcessUsageService.swift"
+    usage = "Sources/Aurel/Services/SystemMonitor/ProcessUsageService.swift"
     write("ProcessForceQuit.swift", "import Darwin\nimport Foundation\n"
           + "extension ProcessForceQuitTests {\n"
           + declaration(usage, "struct ProcessUsage:")
@@ -1971,14 +1971,14 @@ def main():
           + declaration(usage, "    private func groupedNetworkByApp(").replace("private func", "func", 1)
           + "}\n}\n")
     write("NotchActivationButton.swift", "import AppKit\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchWindowHost.swift", "final class NotchActivationButton:"))
+          + declaration("Sources/Aurel/Services/Notch/NotchWindowHost.swift", "final class NotchActivationButton:"))
     write("NotchPanel.swift", "import AppKit\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchWindowHost.swift", "final class NotchPanel:"))
+          + declaration("Sources/Aurel/Services/Notch/NotchWindowHost.swift", "final class NotchPanel:"))
     write("QuickTogglesAlert.swift", "import AppKit\nextension QuickTogglesAlertTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/QuickTogglesService.swift", "    func emptyTrash()")
+          + declaration("Sources/Aurel/Services/QuickTools/QuickTogglesService.swift", "    func emptyTrash()")
           + "}\n}\n")
-    quit_panel = "Sources/Vorssaint/Services/QuickTools/QuitAppsPanelController.swift"
-    quit_service = "Sources/Vorssaint/Services/QuickTools/QuickTogglesService.swift"
+    quit_panel = "Sources/Aurel/Services/QuickTools/QuitAppsPanelController.swift"
+    quit_service = "Sources/Aurel/Services/QuickTools/QuickTogglesService.swift"
     write("QuitAppsRuntime.swift", "import AppKit\nimport Carbon.HIToolbox\nimport Combine\nimport SwiftUI\n"
           + "extension QuitAppsRuntimeTests {\n"
           + declaration(quit_panel, "final class QuitAppsPanelController {")
@@ -1991,15 +1991,15 @@ def main():
                     for prefix in ["    func showQuitApps(", "    func quitAllApps(", "    func quitApp(",
                                    "    private static func candidate(", "    func frontmostAppPID()"])
           + "}\nfinal class AppDelegate {\nvar panelActivationSource: NSRunningApplication?\n"
-          + declaration("Sources/Vorssaint/App/AppDelegate.swift", "    var panelActivationSourcePID:")
+          + declaration("Sources/Aurel/App/AppDelegate.swift", "    var panelActivationSourcePID:")
           + "}\nstruct Editor {\n"
-          + availability_declaration("Sources/Vorssaint/UI/Settings/RadialMenuSettings.swift",
+          + availability_declaration("Sources/Aurel/UI/Settings/RadialMenuSettings.swift",
                                      "    private var availableQuickToggles:").replace("private var", "var", 1)
           + "}\n}\n")
     write("OverlayPanelDeclaration.swift", "import AppKit\n"
-          + declaration("Sources/Vorssaint/UI/OverlayPanel.swift", "class OverlayPanel:"))
-    shelf = "Sources/Vorssaint/Services/Shelf/ShelfService.swift"
-    shelf_tiles = "Sources/Vorssaint/UI/Shelf/ShelfTilesView.swift"
+          + declaration("Sources/Aurel/UI/OverlayPanel.swift", "class OverlayPanel:"))
+    shelf = "Sources/Aurel/Services/Shelf/ShelfService.swift"
+    shelf_tiles = "Sources/Aurel/UI/Shelf/ShelfTilesView.swift"
     write("ShelfDragCompletion.swift", "import AppKit\n\nextension ShelfDragCompletionContract {\n"
           + "final class Service {\nstatic var shared = Service()\n"
           + declaration(shelf, "    struct Item:")
@@ -2067,9 +2067,9 @@ def main():
           + declaration(shelf_tiles, "    private func updateIcon(").replace("private func", "func", 1)
           + declaration(shelf_tiles, "    private func addStackBackplates(")
           + "}\n")
-    notch = "Sources/Vorssaint/Services/Notch/NotchService.swift"
+    notch = "Sources/Aurel/Services/Notch/NotchService.swift"
     write("NotchFullscreen.swift", "import CoreGraphics\nimport Foundation\nextension NotchFullscreenTests {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift", "    struct Topology {")
+          + declaration("Sources/Aurel/Services/Switcher/SpaceWindowBridge.swift", "    struct Topology {")
           + "final class Service: State {\n"
           + declaration(notch, "    var acceptsUserInteraction: Bool {")
           + declaration(notch, "    var acceptsSystemFeedback: Bool {")
@@ -2077,12 +2077,12 @@ def main():
           + declaration(notch, "    private func fullscreenEnvironmentDidChange()").replace("private func", "func", 1)
           + "}\nfinal class PreciseVolumeRollerService: VolumeState {\n"
           + "static let shared = PreciseVolumeRollerService()\n"
-          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    func syncWithPreferences()")
-          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    private func renewNativeKeyDrain(")
+          + declaration("Sources/Aurel/Services/Audio/PreciseVolumeRollerService.swift", "    func syncWithPreferences()")
+          + declaration("Sources/Aurel/Services/Audio/PreciseVolumeRollerService.swift", "    private func renewNativeKeyDrain(")
               .replace("private func", "func", 1)
           + "}\n}\n")
     write("NotchNotice.swift", "import AppKit\n" + declaration(notch, "struct NotchNotice:"))
-    agent_view = "Sources/Vorssaint/UI/Notch/NotchAgentsView.swift"
+    agent_view = "Sources/Aurel/UI/Notch/NotchAgentsView.swift"
     write("NotchAgentLimitReading.swift", "import SwiftUI\nextension NotchAgentLimitReadingTests {\n"
           # Seed chart selection in the offscreen host without sending pointer events.
           + "".join(declaration(agent_view, "private struct " + name + ":").replace("private struct", "struct", 1)
@@ -2091,7 +2091,7 @@ def main():
                                  "NotchAgentShareCard"])
           + declaration(agent_view, "private struct NotchAgentInlineLabel:")
           + "}\n")
-    recorder = "Sources/Vorssaint/Services/Recorder/RecorderEditorController.swift"
+    recorder = "Sources/Aurel/Services/Recorder/RecorderEditorController.swift"
     write("RecorderZoomAiming.swift", "import Foundation\nimport Combine\n"
           + "extension RecorderZoomAimingTests {\nfinal class Model: State {\n"
           + declaration(recorder, "    @Published var document:").replace("@Published var", "override var", 1)
@@ -2115,34 +2115,34 @@ def main():
           + declaration(notch, "    func showVolume(").replace("    func", "    @discardableResult func", 1)
           + declaration(notch, "    func showCurrentVolume(").replace("    func", "    @discardableResult func", 1)
           + "}\n}\n")
-    scratchpad_service = "Sources/Vorssaint/Services/QuickTools/ScratchpadService.swift"
-    scratchpad_view = "Sources/Vorssaint/UI/Notch/NotchScratchpadView.swift"
-    scratchpad_reading = "Sources/Vorssaint/UI/Scratchpad/ScratchpadView.swift"
+    scratchpad_service = "Sources/Aurel/Services/QuickTools/ScratchpadService.swift"
+    scratchpad_view = "Sources/Aurel/UI/Notch/NotchScratchpadView.swift"
+    scratchpad_reading = "Sources/Aurel/UI/Scratchpad/ScratchpadView.swift"
     write("NotchCompact.swift", "import AppKit\nimport AVFoundation\nimport Carbon.HIToolbox\nimport SwiftUI\nextension NotchCompactTests {\n"
-          + declaration("Sources/Vorssaint/UI/CameraPreview/CameraPreviewView.swift", "private struct CameraLayerView:")
+          + declaration("Sources/Aurel/UI/CameraPreview/CameraPreviewView.swift", "private struct CameraLayerView:")
               .replace("private struct CameraLayerView", "struct CameraLayerView", 1)
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCameraView.swift", "struct NotchCameraView:")
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCameraView.swift", "struct NotchCameraStopButton:")
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCalendarView.swift", "private struct NotchCalendarEventRow:")
+          + declaration("Sources/Aurel/UI/Notch/NotchCameraView.swift", "struct NotchCameraView:")
+          + declaration("Sources/Aurel/UI/Notch/NotchCameraView.swift", "struct NotchCameraStopButton:")
+          + declaration("Sources/Aurel/UI/Notch/NotchCalendarView.swift", "private struct NotchCalendarEventRow:")
               .replace("private struct", "struct", 1)
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCalendarView.swift", "private struct NotchCalendarEventMenu:")
+          + declaration("Sources/Aurel/UI/Notch/NotchCalendarView.swift", "private struct NotchCalendarEventMenu:")
               .replace("private struct", "struct", 1)
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCalendarView.swift", "private struct NotchJoinAccessibilityAction:")
+          + declaration("Sources/Aurel/UI/Notch/NotchCalendarView.swift", "private struct NotchJoinAccessibilityAction:")
               .replace("private struct", "struct", 1)
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCalendarView.swift", "private struct NotchCountdownAccessibilityAction:")
+          + declaration("Sources/Aurel/UI/Notch/NotchCalendarView.swift", "private struct NotchCountdownAccessibilityAction:")
               .replace("private struct", "struct", 1)
           # Event menus append the island's own actions; without this type the
           # compact target stops before those calendar contracts run.
-          + declaration("Sources/Vorssaint/UI/Notch/NotchComponents.swift", "struct NotchIslandContextMenu:")
-          + declaration("Sources/Vorssaint/UI/Notch/NotchComponents.swift", "struct NotchRail<")
-          + declaration("Sources/Vorssaint/UI/PlainTextEditor.swift", "struct PlainTextEditor:")
+          + declaration("Sources/Aurel/UI/Notch/NotchComponents.swift", "struct NotchIslandContextMenu:")
+          + declaration("Sources/Aurel/UI/Notch/NotchComponents.swift", "struct NotchRail<")
+          + declaration("Sources/Aurel/UI/PlainTextEditor.swift", "struct PlainTextEditor:")
               .replace("        private func moveLine(", "        func moveLine(", 1)
           + declaration(scratchpad_view, "struct NotchScratchpadView:")
           + "".join(declaration(scratchpad_reading, prefix) for prefix in [
               "struct MarkdownPreview:", "final class TaskBoxAttachment:", "final class TaskPreviewTextView:"])
           + "}\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCalendarView.swift", "extension NotchCalendarColor {")
-          + declaration("Sources/Vorssaint/UI/PlainTextLineMover.swift", "enum PlainTextLineMover")
+          + declaration("Sources/Aurel/UI/Notch/NotchCalendarView.swift", "extension NotchCalendarColor {")
+          + declaration("Sources/Aurel/UI/PlainTextLineMover.swift", "enum PlainTextLineMover")
           + "extension NotchCompactTests.ScratchpadService {\n"
           + declaration(scratchpad_service, "    func clear(")
           + declaration(scratchpad_service, "    func toggleTask(")
@@ -2151,22 +2151,22 @@ def main():
           + "}\nextension NotchCompactTests.Embedded {\n"
           + declaration(scratchpad_view, "    private func focusEditor(").replace("private func", "func", 1)
           + "}\nextension NotchCompactTests.Page {\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchView.swift", "    private var pageSize:")
+          + declaration("Sources/Aurel/UI/Notch/NotchView.swift", "    private var pageSize:")
               .replace("private var", "var", 1).replace("NotchSupport.controls()", "controls")
               .replace("NotchTimerService.shared", "NotchCompactTests.NotchTimerService.shared")
               .replace("NotchTimerSupport.savedMode()", "timerMode")
-          + declaration("Sources/Vorssaint/UI/Notch/NotchView.swift", "    private var headerFeedback:")
+          + declaration("Sources/Aurel/UI/Notch/NotchView.swift", "    private var headerFeedback:")
               .replace("private var", "var", 1).replace("NotchSupport.controls()", "controls")
               .replace("BrightnessService.shared.islandSliderShowsFocusedDisplay", "brightnessSlider")
           + "}\n")
-    update = "Sources/Vorssaint/Services/Update/UpdateService.swift"
-    update_view = "Sources/Vorssaint/UI/Notch/NotchUpdateControl.swift"
+    update = "Sources/Aurel/Services/Update/UpdateService.swift"
+    update_view = "Sources/Aurel/UI/Notch/NotchUpdateControl.swift"
     write("NotchUpdate.swift", "import AppKit\nimport SwiftUI\nimport Combine\nextension NotchUpdateTests {\n"
           + "final class UpdateService: ObservableObject {\nstatic let shared = UpdateService()\n"
           + declaration(update, "    enum State:")
           + "@Published var state: State = .idle\n}\n"
           + "final class L10n: ObservableObject {\nstatic let shared = L10n()\n@Published var language = AppLanguage.enUS\n"
-          + declaration("Sources/Vorssaint/Core/Localization.swift", "    var s: Strings")
+          + declaration("Sources/Aurel/Core/Localization.swift", "    var s: Strings")
           + "}\nfinal class Service: State {\n"
           + declaration(notch, "    func showUpdate()")
           + "}\n"
@@ -2176,13 +2176,13 @@ def main():
           + "final class Service: Fixture {\n"
           + declaration(update, "    private func launchAdminInstaller(").replace("private ", "", 1)
           + "}\n}\n")
-    highlights = "Sources/Vorssaint/UI/UpdateHighlightsView.swift"
+    highlights = "Sources/Aurel/UI/UpdateHighlightsView.swift"
     write("UpdateHighlights.swift", "import AppKit\nimport SwiftUI\nextension UpdateHighlightsTests {\n"
           + "".join(declaration(highlights, prefix) for prefix in [
               "struct UpdateHighlightsView:", "enum UpdateHighlightsLayout", "private struct UpdateHighlightsGIF:"])
               .replace("private struct UpdateHighlightsGIF", "struct UpdateHighlightsGIF")
           + "}\n")
-    canvas = "Sources/Vorssaint/Services/Notch/NotchWindowHost.swift"
+    canvas = "Sources/Aurel/Services/Notch/NotchWindowHost.swift"
     write("NotchMissionControlPolling.swift", "import Foundation\n"
           + "extension NotchMissionControlPollingTests {\nfinal class Host: State {\n"
           + "".join(declaration(canvas, prefix).replace("    private ", "    ", 1) for prefix in [
@@ -2209,7 +2209,7 @@ def main():
                      + '        default: preconditionFailure("Only music is measured by this fixture")\n'
                      + "        }\n    }\n#sourceLocation()\n")
     write("NotchHover.swift", "import AppKit\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchMascotView.swift", "extension Notification.Name {")
+          + declaration("Sources/Aurel/UI/Notch/NotchMascotView.swift", "extension Notification.Name {")
           + "extension NotchHoverTests {\nfinal class Service: State {\n"
           + declaration(notch, "    func show(_ incoming:").replace("NotchSupport.routes(incoming.event)", "true")
             .replace("    func", "    @discardableResult\n    func", 1)
@@ -2294,7 +2294,7 @@ def main():
     write("NotchClickElsewhere.swift", "import AppKit\nextension NotchClickElsewhereTests {\nfinal class Service: State {\n"
           + declaration(notch, "    private func clickedElsewhere(").replace("    private ", "    ", 1)
           + "}\nfinal class Preview: PreviewState {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotQuickPreviewController.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotQuickPreviewController.swift",
                         "    private func dismissForClickElsewhere(").replace("    private ", "    ", 1)
           + "}\n}\n")
     write("NotchScreenRefresh.swift", "import Foundation\n\nextension NotchScreenRefreshContract {\nfinal class Service: State {\n"
@@ -2429,8 +2429,8 @@ def main():
           + declaration(canvas, "    func setMouseEventsIgnored(")
           + declaration(canvas, "    private func restoreFromMissionControl(").replace("private func", "func", 1)
           + "}\n")
-    metric_view = "Sources/Vorssaint/UI/MenuPanel/MetricDetailView.swift"
-    renderer = "Sources/Vorssaint/App/MenuBarRenderer.swift"
+    metric_view = "Sources/Aurel/UI/MenuPanel/MetricDetailView.swift"
+    renderer = "Sources/Aurel/App/MenuBarRenderer.swift"
     # Keep the battery branch and its real drawing path intact; unrelated
     # monitor readings are outside this isolated warning-color contract.
     battery_segments = declaration(renderer, "    private static func blockSegments(")
@@ -2451,10 +2451,10 @@ def main():
     if connection not in battery_warning:
         raise ValueError("Expected the battery warning's power connection")
     battery_warning = battery_warning.replace(connection, connection[:-1] + ", in: ReviewDefaults.current)")
-    spacing = "Sources/Vorssaint/App/MenuBarSpacingSupport.swift"
+    spacing = "Sources/Aurel/App/MenuBarSpacingSupport.swift"
     write("MenuBarBatteryWarning.swift", "import AppKit\nextension MenuBarBatteryWarningTests {\n"
-          + declaration("Sources/Vorssaint/Services/SystemMonitor/SystemMonitor.swift", "enum MemoryPressure {")
-          + declaration("Sources/Vorssaint/Services/Metrics/PowerSampler.swift", "struct PowerReading {")
+          + declaration("Sources/Aurel/Services/SystemMonitor/SystemMonitor.swift", "enum MemoryPressure {")
+          + declaration("Sources/Aurel/Services/Metrics/PowerSampler.swift", "struct PowerReading {")
           + declaration(renderer, "enum MenuBarSegment {")
           + declaration(renderer, "enum MenuBarBlockStyle {")
           + "".join(declaration(spacing, prefix).replace("UserDefaults.standard", "ReviewDefaults.current!")
@@ -2527,7 +2527,7 @@ def main():
           + "}\n}\n")
     write("ShelfDropRouting.swift", "import AppKit\n\nextension ShelfDropRoutingContract {\n"
           + declaration(canvas, "struct NotchFileDropActions {")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "struct NotchMediaSession:")
+          + declaration("Sources/Aurel/Services/Notch/NotchFileToolsService.swift", "struct NotchMediaSession:")
           + "final class ShelfService: ShelfState {\nstatic var shared = ShelfService()\n"
           + declaration(shelf, "    func acceptDrop(pasteboard:")
           + declaration(shelf, "    func accept(draggingInfo:")
@@ -2535,13 +2535,13 @@ def main():
           + declaration(shelf, "    func fileURLs(from")
           + declaration(shelf, "    private func unique(")
           + "}\nfinal class NotchFileToolsService: FileToolsState {\nstatic var shared = NotchFileToolsService()\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    var offersMediaDrop:")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    var canAcceptMediaDrop:")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    func mediaDropContent(")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    func openMediaDrop(")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    func updateMediaHeight(")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    func hideMedia(")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    func showMedia(")
+          + declaration("Sources/Aurel/Services/Notch/NotchFileToolsService.swift", "    var offersMediaDrop:")
+          + declaration("Sources/Aurel/Services/Notch/NotchFileToolsService.swift", "    var canAcceptMediaDrop:")
+          + declaration("Sources/Aurel/Services/Notch/NotchFileToolsService.swift", "    func mediaDropContent(")
+          + declaration("Sources/Aurel/Services/Notch/NotchFileToolsService.swift", "    func openMediaDrop(")
+          + declaration("Sources/Aurel/Services/Notch/NotchFileToolsService.swift", "    func updateMediaHeight(")
+          + declaration("Sources/Aurel/Services/Notch/NotchFileToolsService.swift", "    func hideMedia(")
+          + declaration("Sources/Aurel/Services/Notch/NotchFileToolsService.swift", "    func showMedia(")
           + "}\nfinal class Notch: NotchState {\n"
           + declaration(notch, "    func canAcceptFileDrop(")
           + declaration(notch, "    func beginFileDrop(")
@@ -2568,10 +2568,10 @@ def main():
           + "final class Expansion { var features: [FeatureGroup: Set<AppFeature>] = [:] }\n"
           + "struct ShortcutsPage {\nlet state: Expansion\n"
           + "var expandedFeatures: [FeatureGroup: Set<AppFeature>] { get { state.features } nonmutating set { state.features = newValue } }\n"
-          + declaration("Sources/Vorssaint/UI/Settings/ShortcutsSettings.swift", "    private func expansionBinding(").replace("private func", "func", 1)
+          + declaration("Sources/Aurel/UI/Settings/ShortcutsSettings.swift", "    private func expansionBinding(").replace("private func", "func", 1)
           + "}\n}\n")
     # The clipboard page's size, keys, pointer and highlight handling, on a page that only keeps their state.
-    clipboard_view = "Sources/Vorssaint/UI/Notch/NotchClipboardView.swift"
+    clipboard_view = "Sources/Aurel/UI/Notch/NotchClipboardView.swift"
     write("NotchClipboardPage.swift", "import SwiftUI\nextension NotchClipboardPageTests {\n"
           + "@MainActor final class Page {\nstruct ClipboardHistoryEntry {\nlet id: UUID\nvar text = \"\"\nvar isPinned = false\n"
           + "var cardPreview: String { HistoryEntry(text: text).cardPreview }\n}\n"
@@ -2592,8 +2592,8 @@ def main():
               "    private func openText(", "    private func searchHighlight(", "    private func follow(",
               "    private func thumbnail<"])
           + "}\n}\n")
-    media_workspace = "Sources/Vorssaint/UI/Media/MediaWorkspaceView.swift"
-    menu_panel = "Sources/Vorssaint/UI/MenuPanel/MenuPanelView.swift"
+    media_workspace = "Sources/Aurel/UI/Media/MediaWorkspaceView.swift"
+    menu_panel = "Sources/Aurel/UI/MenuPanel/MenuPanelView.swift"
     write("MediaWorkspaceLayout.swift", "import AppKit\nimport SwiftUI\nimport UniformTypeIdentifiers\n"
           + declaration(menu_panel, "private struct OverlayScrollView<")
           + declaration(menu_panel, "private final class HeightReportingHostingView<")
@@ -2635,7 +2635,7 @@ def main():
           + "var selectedTool: MediaTool { get { fixture.tool } nonmutating set { fixture.tool = newValue } }\n"
           + declaration(media_workspace, "    private var selectedToolBinding:").replace("private var", "var", 1)
           + "}\nfinal class FileView: HeightState {\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchFilesView.swift", "    private func mediaHeightChanged(").replace("private func", "func", 1)
+          + declaration("Sources/Aurel/UI/Notch/NotchFilesView.swift", "    private func mediaHeightChanged(").replace("private func", "func", 1)
           + "}\n}\n")
     write("MediaDialogHost.swift", "import AppKit\n\nextension MediaDialogHostContract {\nstruct Dialogs {\n"
           + "let workspace: DialogState\nvar selectedTool: MediaTool { workspace.tool }\n"
@@ -2648,10 +2648,10 @@ def main():
           + "struct Chip: View {\n@ObservedObject var model: Model\nlet strings = Strings()\n"
           + "var exportProgressLabel: String { strings.exportingLabel }\n"
           + "var body: some View { exportProgressChip }\n"
-          + declaration("Sources/Vorssaint/UI/Recorder/RecorderEditorView.swift", "    private var exportProgressChip:")
+          + declaration("Sources/Aurel/UI/Recorder/RecorderEditorView.swift", "    private var exportProgressChip:")
           + "}\n}\n")
-    switcher = "Sources/Vorssaint/UI/Switcher/SwitcherView.swift"
-    switcher_service = "Sources/Vorssaint/Services/Switcher/AppSwitcher.swift"
+    switcher = "Sources/Aurel/UI/Switcher/SwitcherView.swift"
+    switcher_service = "Sources/Aurel/Services/Switcher/AppSwitcher.swift"
     # Exercise the input and close paths themselves, with only OS effects,
     # layout and scheduling supplied by the fixture. No app windows are shown.
     click_bodies = re.findall(
@@ -2797,9 +2797,9 @@ def main():
           + declaration(switcher, "    private var searchChipLabel:").replace("private ", "", 1)
           + declaration(switcher, "    private var searchChipPlacement:").replace("private ", "", 1)
           + "}\n")
-    service = "Sources/Vorssaint/Services/QuickTools/QuickLauncherService.swift"
-    view = "Sources/Vorssaint/UI/QuickLauncher/QuickLauncherView.swift"
-    panel_layout = (ROOT / "Sources/Vorssaint/UI/MenuPanel/PanelLayout.swift").read_text()
+    service = "Sources/Aurel/Services/QuickTools/QuickLauncherService.swift"
+    view = "Sources/Aurel/UI/QuickLauncher/QuickLauncherView.swift"
+    panel_layout = (ROOT / "Sources/Aurel/UI/MenuPanel/PanelLayout.swift").read_text()
     protocol = next(line for line in panel_layout.splitlines() if line.startswith("protocol PanelOrderItem:"))
     write("QuickLauncherBodies.swift", "import Foundation\nimport Carbon.HIToolbox\n" + protocol + "\n\nextension QuickLauncherContract {\n"
           + declaration(service, "enum QuickLauncherItem:")
@@ -2824,41 +2824,41 @@ def main():
           + "func display(_ item: QuickLauncherItem) -> (String, Bool) { (icon(for: item), isActive(item)) }\n}\n}\n"
           + "extension QuickLauncherContract.State {\n" + declaration(mute_source, "    var controlSymbol:") + "}\n")
     write("OnePlusBudsProtocol.swift",
-          (ROOT / "Sources/Vorssaint/Services/OnePlusBuds/OnePlusBudsProtocol.swift").read_text())
+          (ROOT / "Sources/Aurel/Services/OnePlusBuds/OnePlusBudsProtocol.swift").read_text())
     # The panel's tabs and the rows they hold, as shipped. PanelOrderItem is
     # declared once, in QuickLauncherBodies.swift above.
-    menu_panel = "Sources/Vorssaint/UI/MenuPanel/MenuPanelView.swift"
+    menu_panel = "Sources/Aurel/UI/MenuPanel/MenuPanelView.swift"
     write("MenuPanelSectionGates.swift", "import Foundation\n\nextension MenuPanelSectionGateContract {\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/PanelLayout.swift", "enum PanelSectionID:")
+          + declaration("Sources/Aurel/UI/MenuPanel/PanelLayout.swift", "enum PanelSectionID:")
           + "".join(declaration(menu_panel, prefix).replace("private enum", "enum", 1)
                     for prefix in ["private enum UtilityPanelItem:", "private enum ControlPanelItem:",
                                    "private enum ControlCategory:"])
-          + declaration("Sources/Vorssaint/Services/QuickTools/QuickTogglesService.swift", "enum QuickToggleAction:")
+          + declaration("Sources/Aurel/Services/QuickTools/QuickTogglesService.swift", "enum QuickToggleAction:")
           + "}\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/PanelLayout.swift", "extension AppFeature {")
+          + declaration("Sources/Aurel/UI/MenuPanel/PanelLayout.swift", "extension AppFeature {")
               .replace("PanelSectionID.", "MenuPanelSectionGateContract.PanelSectionID.", 1))
 
     # The Developer probe's modes and argument check, outside its development-only file.
-    probe = "Sources/Vorssaint/Support/NotchPresentationProbe.swift"
+    probe = "Sources/Aurel/Support/NotchPresentationProbe.swift"
     write("NotchPresentationProbeArguments.swift", "import Foundation\n\nextension NotchPresentationProbeArgumentTests {\n"
           + "enum Probe {\n"
           + "".join(declaration(probe, prefix, scope="enum NotchPresentationProbe {")
                     for prefix in ["    enum Mode:", "    static func isRequested("])
           + "}\n}\n")
 
-    preview = "Sources/Vorssaint/Services/QuickTools/ScreenshotQuickPreviewController.swift"
-    screen_text = "Sources/Vorssaint/Services/QuickTools/ScreenTextService.swift"
+    preview = "Sources/Aurel/Services/QuickTools/ScreenshotQuickPreviewController.swift"
+    screen_text = "Sources/Aurel/Services/QuickTools/ScreenTextService.swift"
     write("ScreenshotOCRControl.swift", "import AppKit\nimport SwiftUI\n"
           + "extension ScreenshotOCRControlTests {\n"
           + declaration(preview, "final class ScreenshotQuickPreviewModel:")
           + declaration(preview, "private struct ScreenshotQuickPreviewView:").replace("private struct", "struct", 1)
           + declaration(preview, "private struct ScreenshotPreviewActionStyle:").replace("private struct", "struct", 1)
-          + declaration("Sources/Vorssaint/UI/Notch/NotchComponents.swift", "struct NotchButtonStyle:")
+          + declaration("Sources/Aurel/UI/Notch/NotchComponents.swift", "struct NotchButtonStyle:")
           + "enum ScreenshotQuickPreviewController {\n"
           + declaration(preview, "    enum Action {")
           + declaration(preview, "    fileprivate static func size(").replace("fileprivate", "", 1)
           + "}\n}\nextension View {\n"
-          + declaration("Sources/Vorssaint/UI/Screenshot/ScreenshotEditorView.swift", "    func screenshotSafeHelp(")
+          + declaration("Sources/Aurel/UI/Screenshot/ScreenshotEditorView.swift", "    func screenshotSafeHelp(")
               .replace("    func", "    @ViewBuilder\n    func", 1)
           + "}\n")
     write("ScreenTextCompletion.swift", "import Foundation\n"
@@ -2875,12 +2875,12 @@ def main():
           + declaration(screen_text, "    static func copyAndConfirm(")
               .replace("    static func", "    @discardableResult\n    static func", 1)
           + "}\nfinal class QRResultController: ResultPanelState {\nstatic let shared = QRResultController()\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/QRResultController.swift", "    private func copy(")
+          + declaration("Sources/Aurel/Services/QuickTools/QRResultController.swift", "    private func copy(")
               .replace("private func", "func", 1)
           + "}\nfinal class Editor: EditorState {\n"
           + declaration(editor, "    func copySelectedText()")
           + "}\nfinal class ClipboardPreview: ClipboardPreviewState {\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/ClipboardEntryPreviewSidebar.swift", "    private func finishCopyText(")
+          + declaration("Sources/Aurel/UI/MenuPanel/ClipboardEntryPreviewSidebar.swift", "    private func finishCopyText(")
               .replace("private func", "func", 1)
           + "}\n}\n")
     write("ScreenshotShareCompletion.swift", "import Foundation\n"
@@ -2890,13 +2890,13 @@ def main():
                                    "    private func copySharedLink()", "    private func scheduleAutoDismiss(",
                                    "    private func copyText()"])
           + "}\nfinal class Editor: EditorState {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotEditorController.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotEditorController.swift",
                         "    func share(duration:")
           + "}\n@MainActor final class CreationGate: CreationState {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotShareService.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotShareService.swift",
                         "    func createLink(pngData:")
           + "}\n}\n")
-    screenshot_service = "Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift"
+    screenshot_service = "Sources/Aurel/Services/QuickTools/ScreenshotService.swift"
     write("ScreenshotAutoCopy.swift", "import Foundation\nextension ScreenshotAutoCopyTests {\n"
           + "@MainActor final class Service: State {\n"
           + "".join(declaration(screenshot_service, prefix).replace("private func", "func", 1)
@@ -2930,8 +2930,8 @@ def main():
           + "}\nstruct Preview {\nlet embedded: Bool\nlet hoverChanged: (Bool) -> Void\n"
           + declaration(preview, "    private func previewHoverChanged(").replace("private func", "func", 1)
           + "}\n}\n")
-    editor = "Sources/Vorssaint/Services/QuickTools/ScreenshotEditorController.swift"
-    editor_view = "Sources/Vorssaint/UI/Screenshot/ScreenshotEditorView.swift"
+    editor = "Sources/Aurel/Services/QuickTools/ScreenshotEditorController.swift"
+    editor_view = "Sources/Aurel/UI/Screenshot/ScreenshotEditorView.swift"
     write("ScreenshotSpotlightEditing.swift", "import CoreGraphics\nimport Foundation\nimport SwiftUI\n"
           + "extension ScreenshotSpotlightEditingTests {\nfinal class Model: State {\n"
           + declaration(editor, "    @Published var spotlightDimStrength: CGFloat {")
@@ -2946,8 +2946,8 @@ def main():
                                    "    private var spotlightDimValue:"])
           + declaration(editor_view, "    private func updateHoverCursor(").replace("private func", "func", 1)
           + "}\n}\n")
-    capture_service = "Sources/Vorssaint/Services/QuickTools/ScreenCaptureService.swift"
-    hud = "Sources/Vorssaint/Services/QuickTools/QuickToolHUD.swift"
+    capture_service = "Sources/Aurel/Services/QuickTools/ScreenCaptureService.swift"
+    hud = "Sources/Aurel/Services/QuickTools/QuickToolHUD.swift"
     # Run the real button and panel on a simulated offscreen display.
     write("CountdownHUD.swift", "import AppKit\nimport SwiftUI\nextension ScreenshotCountdownTests {\n"
           + "enum LiveHUD {\nstatic var countdowns: [ScreenCaptureTool: CountdownHUD] = [:]\n"
@@ -3020,7 +3020,7 @@ def main():
           + declaration(selection, "    private func resetFullScreenControlHover(").replace("private func", "func", 1)
           + declaration(selection, "    private func applyDeferredNotchCaptureControlsHeight(").replace("private func", "func", 1)
           + "}\nextension ScreenshotSelectionRefreshContract.SurfaceService {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenCaptureService.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenCaptureService.swift",
                         "    private func connectCaptureControlsSurface(").replace("private func", "func", 1)
           + "}\n"
           + declaration(selection, "private final class PassThroughHostingView<")
@@ -3031,7 +3031,7 @@ def main():
           + "var expanded = true\nvar selected = NotchModule.captures\nvar showingAppPanel = false\n"
           + "var showingSections = false\nvar showingCommandBar = false\nvar selectedMetric: Int?\nvar captureControls: Int?\n"
           + "var captureID: UUID?\nvar captureContent: Bool? = true\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchService.swift", "    func isCaptureVisible(")
+          + declaration("Sources/Aurel/Services/Notch/NotchService.swift", "    func isCaptureVisible(")
           + "}\nfinal class Preview {\n"
           + declaration(preview, "    enum Action {")
           + "var keyMonitor: Any?\nvar closed = false\nvar shownInNotch = true\nlet presentationID = UUID()\n"
@@ -3063,10 +3063,10 @@ def main():
           + declaration(selection, "    private func confirmSelectionWithKeyboard()")
           + declaration(selection, "    private func installKeyMonitor()")
           + "}\n}\n")
-    hop = "Sources/Vorssaint/Services/Switcher/SpaceHop.swift"
+    hop = "Sources/Aurel/Services/Switcher/SpaceHop.swift"
     write("PointerOnDisplay.swift", "import AppKit\n"
           + "extension PointerOnDisplayContract.Bridge {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift", "    struct Topology {")
+          + declaration("Sources/Aurel/Services/Switcher/SpaceWindowBridge.swift", "    struct Topology {")
           + "}\nextension PointerOnDisplayContract.Hop {\n"
           + "".join(declaration(hop, prefix).replace("private ", "", 1)
                     for prefix in ["    private enum TravelOutcome {", "    private func start() {",
@@ -3077,7 +3077,7 @@ def main():
           + declaration(dock, "    private func isNearDock(").replace("private func", "func", 1)
           + "}\n")
 
-    lyrics = "Sources/Vorssaint/Services/Notch/NotchLyricsService.swift"
+    lyrics = "Sources/Aurel/Services/Notch/NotchLyricsService.swift"
     lyrics_playback = (declaration(lyrics, "    private struct SpotifyStart {")
                        + "private var spotifyStart: SpotifyStart?\n"
                        + declaration(lyrics, "    private func isShortened("))
@@ -3125,7 +3125,7 @@ def main():
           + declaration(lyrics, "    private func searchArtist(")
           + "}\n}\n")
 
-    music = "Sources/Vorssaint/Services/Notch/NotchMusicService.swift"
+    music = "Sources/Aurel/Services/Notch/NotchMusicService.swift"
     write("NotchMusicArtworkReply.swift", "import AppKit\n"
           + "extension NotchMusicArtworkReplyTests {\nfinal class Service: Fixture {\n"
           + declaration(music, "    private struct Reading {").replace("private struct", "struct", 1)
@@ -3206,7 +3206,7 @@ def main():
           + declaration(music, "    private func receiveValidation(").replace("private func", "func", 1)
           + declaration(music, "    private func cancelAutomationAction()").replace("private func", "func", 1)
           + "}\n}\nextension NotchMusicAutomationFlowContract.NotchMusicAutomation {\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchMusicAutomation.swift", "    static func send(") + "}\n")
+          + declaration("Sources/Aurel/Services/Notch/NotchMusicAutomation.swift", "    static func send(") + "}\n")
     write("NotchMusicAutomationRefresh.swift", "import Foundation\n\nextension NotchMusicAutomationFlowContract {\n"
           + "final class RefreshService {\nstruct AutomationAction { let playback: NotchPlayback }\n"
           + "var playback: NotchPlayback?\nvar automationAction: AutomationAction?\n"
@@ -3216,7 +3216,7 @@ def main():
           + declaration(music, "    func refreshAutomation()")
           + declaration(music, "    private func updateAutomation(").replace("private func", "func", 1)
           + "}\n}\n")
-    shuffle = "Sources/Vorssaint/Services/Notch/NotchShuffleService.swift"
+    shuffle = "Sources/Aurel/Services/Notch/NotchShuffleService.swift"
     write("NotchShuffleFlow.swift", "import Foundation\n\nextension NotchMusicAutomationFlowContract {\n"
           + "final class ShuffleService {\nvar availability: NotchMusicAutomation.Availability?\nvar enabled: Bool?\n"
           + "var allowed = true\nvar pending = false\nvar requestingAccess = false\nlet queue = ShuffleQueue()\n"
@@ -3228,7 +3228,7 @@ def main():
           + declaration(shuffle, "    private func requestAccess(").replace("private func", "func", 1)
           + "}\n}\n")
 
-    brightness_row = "Sources/Vorssaint/UI/MenuPanel/BrightnessSection.swift"
+    brightness_row = "Sources/Aurel/UI/MenuPanel/BrightnessSection.swift"
     write("SoftwareDimmingRow.swift", "import CoreGraphics\nimport Foundation\n\n"
           + "extension SoftwareDimmingRouteContract {\n"
           + "final class Row {\nvar display = Display()\nvar chosen = false\nvar compact = false\n"
@@ -3236,7 +3236,7 @@ def main():
           + declaration(brightness_row, "    private var pictureDimmingOffered:").replace("private var", "var", 1)
           + "}\n}\n")
 
-    brightness = "Sources/Vorssaint/Services/Display/BrightnessService.swift"
+    brightness = "Sources/Aurel/Services/Display/BrightnessService.swift"
     write("SoftwareDimmingRoute.swift", "import CoreGraphics\nimport Foundation\n\n"
           + "extension SoftwareDimmingRouteContract {\n"
           + "final class Service {\nlet stateLock = NSLock()\nlet workQueue = Queue()\n"
@@ -3278,7 +3278,7 @@ def main():
           + declaration(brightness, "    private func writeExtendedBrightness(").replace("private func", "func", 1)
           + "}\n}\n")
 
-    keep_awake = "Sources/Vorssaint/Services/KeepAwakeManager.swift"
+    keep_awake = "Sources/Aurel/Services/KeepAwakeManager.swift"
     keep_awake_methods = [
         "    func refreshPasswordlessStatus(",
         "    func toggle(",
@@ -3339,13 +3339,13 @@ def main():
                           .replace(r"NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)",
                                    "matchingConditions.contains(.runningApps) ? runningAppBundleIDs : []"))
     write("KeepAwakeLidSleep.swift", "import Foundation\nimport os\n\nextension KeepAwakeLidSleepContract {\n"
-          + declaration("Sources/Vorssaint/Services/SystemInfo.swift", "struct BatteryInfo:")
+          + declaration("Sources/Aurel/Services/SystemInfo.swift", "struct BatteryInfo:")
           # The extracted dimming bodies unwrap `Unmanaged<KeepAwakeManager>`
           # for the IOKit callback's context; this makes that name resolve to
           # the fixture's own class instead of leaving it undefined.
           + "typealias KeepAwakeManager = Service\n"
           + "final class Service {\n"
-          + "static let log = Logger(subsystem: \"vorssaint.tests\", category: \"keep-awake\")\n"
+          + "static let log = Logger(subsystem: \"aurel.tests\", category: \"keep-awake\")\n"
           + "var isActive = false\nvar sessionPausedForScreenLock = false\n"
           + "var isTerminating = false\nvar clamshellEnablePending = false\nvar clamshellRestorePending = false\n"
           + "var clamshellOperationGeneration = 0\nvar clamshellSetupID: UUID?\n"
@@ -3392,8 +3392,8 @@ def main():
           + "".join(declaration(keep_awake, prefix).replace("private ", "", 1) for prefix in keep_awake_methods)
           + "}\n}\n"
           + "extension KeepAwakeLidSleepContract.Sudoers {\n"
-          + declaration("Sources/Vorssaint/Services/ShellSupport.swift", "    static func isConfigured()")
-          + declaration("Sources/Vorssaint/Services/ShellSupport.swift", "    static func restoreSleepWithAuthorization(")
+          + declaration("Sources/Aurel/Services/ShellSupport.swift", "    static func isConfigured()")
+          + declaration("Sources/Aurel/Services/ShellSupport.swift", "    static func restoreSleepWithAuthorization(")
           + "}\n")
     write("KeepAwakeTimerHandoff.swift", "import Foundation\n\nextension KeepAwakeTimerHandoffContract {\n"
           + "final class Service {\nvar sessionTrigger = SessionTrigger.manual\n"
@@ -3414,7 +3414,7 @@ def main():
             .replace("private func", "func", 1)
           + "}\n}\n")
 
-    spaces_order = "Sources/Vorssaint/Services/SpacesOrder/SpacesOrderHold.swift"
+    spaces_order = "Sources/Aurel/Services/SpacesOrder/SpacesOrderHold.swift"
     write("SpacesOrderRequests.swift", "import Foundation\nimport os\n"
           + "extension SpacesOrderRequestContract {\nfinal class Host: Fixture {\n"
           + "".join(declaration(spaces_order, prefix).replace("private ", "", 1)
@@ -3432,7 +3432,7 @@ def main():
               "    private func saveJournal("])
           + "}\n}\n")
 
-    self_uninstall = "Sources/Vorssaint/Services/SelfUninstall.swift"
+    self_uninstall = "Sources/Aurel/Services/SelfUninstall.swift"
     write("SelfUninstallRemoval.swift", "import Foundation\n\nextension SelfUninstallContract {\nenum Host {\n"
           + "static let bundleID = \"test\"\n"
           + "static func suspendInputInterceptors() -> Bool { events.append(\"suspend\"); return suspensionAllowed }\n"
@@ -3455,7 +3455,7 @@ def main():
           + declaration(fan_control, "    private static func unregisterForRemoval(")
           + "}\n}\n")
 
-    downloads = "Sources/Vorssaint/Services/Notch/NotchDownloadService.swift"
+    downloads = "Sources/Aurel/Services/Notch/NotchDownloadService.swift"
     write("NotchDownloadScan.swift", "import Foundation\n\nextension NotchDownloadScanTests {\n"
           + "final class Service: Fixture {\n"
           + declaration(downloads, "    private func scan()").replace("private func", "func", 1)
@@ -3473,8 +3473,8 @@ def main():
           + declaration(downloads, "    func cancelNotchFolderChoice()")
           + "}\n}\n")
 
-    window_directional = "Sources/Vorssaint/Services/WindowLayout/WindowLayoutService.swift"
-    window_maximizer = "Sources/Vorssaint/Services/WindowMaximizer.swift"
+    window_directional = "Sources/Aurel/Services/WindowLayout/WindowLayoutService.swift"
+    window_maximizer = "Sources/Aurel/Services/WindowMaximizer.swift"
     write("WindowStageManagerMaximizer.swift", "import AppKit\nimport CoreGraphics\n"
           + "extension WindowStageManagerMaximizerTests {\n"
           + declaration(window_maximizer, "private struct AXFrame:").replace("private ", "", 1)
@@ -3482,7 +3482,7 @@ def main():
           + declaration(window_maximizer, "    private func toggle(").replace("private ", "", 1)
           + declaration(window_maximizer, "    private func axFrame(")
           + "}\n}\n")
-    window_gesture = "Sources/Vorssaint/Services/WindowLayout/WindowGestureSupport.swift"
+    window_gesture = "Sources/Aurel/Services/WindowLayout/WindowGestureSupport.swift"
     write("WindowEdgeSnapRuntime.swift", "import AppKit\nimport CoreGraphics\nimport Foundation\n"
           + "extension WindowEdgeSnapRuntimeTests {\n"
           + "".join(declaration(window_directional, prefix).replace("private ", "", 1)
@@ -3587,7 +3587,7 @@ def main():
 
     factories = []
     pattern = r"static\s+func\s+(\w+)\s*\(\s*_\s+\w+:\s*AppLanguage\s*\)\s*->"
-    for path in sorted((ROOT / "Sources/Vorssaint/Core").glob("*Strings.swift")):
+    for path in sorted((ROOT / "Sources/Aurel/Core").glob("*Strings.swift")):
         source = path.read_text()
         if "extension FeatureStrings" in source or "enum FeatureStrings" in source:
             scopes = re.findall(r"(?:extension|enum) FeatureStrings \{(.*?)^\}", source, re.S | re.M)
@@ -3602,23 +3602,23 @@ def main():
           + "".join(f'("{name}", {{ FeatureStrings.{name}($0) }}),\n' for name in factories)
           + "]\n}\n")
 
-    screens = "Sources/Vorssaint/Core/AppKitExtensions.swift"
-    bridge = "Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift"
+    screens = "Sources/Aurel/Core/AppKitExtensions.swift"
+    bridge = "Sources/Aurel/Services/Switcher/SpaceWindowBridge.swift"
     write("PointerDisplayLookups.swift", "import AppKit\nimport Carbon.HIToolbox\nimport QuartzCore\n"
           + "extension PointerDisplayLookupContract.Screen {\n"
           + declaration(screens, "    static var withMouse:")
           + declaration(screens, "    static var withMenuBar:")
           + "}\nextension PointerDisplayLookupContract.Capturer {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Aurel/Services/QuickTools/ScreenshotService.swift",
                         "    private func beginFullScreenCapture()").replace("private func", "func", 1)
           + "}\nextension PointerDisplayLookupContract.Bridge {\n"
           + declaration(bridge, "    struct Topology {")
           + declaration(bridge, "    static func visibleSpace(near")
           + "}\nextension PointerDisplayLookupContract.Layout {\n"
-          + declaration("Sources/Vorssaint/Services/WindowLayout/WindowLayoutService.swift",
+          + declaration("Sources/Aurel/Services/WindowLayout/WindowLayoutService.swift",
                         "    private func showDirectionalIndicator(").replace("private func", "func", 1)
           + "}\nextension PointerDisplayLookupContract.HUD {\n"
-          + declaration("Sources/Vorssaint/UI/QuitProtection/QuitProtectionHUD.swift",
+          + declaration("Sources/Aurel/UI/QuitProtection/QuitProtectionHUD.swift",
                         "    private func positionPanel(").replace("private func", "func", 1)
           + "}\nextension PointerDisplayLookupContract.Chooser {\n"
           + "".join(declaration(selection, prefix).replace("private func", "func", 1)
@@ -3629,35 +3629,35 @@ def main():
 
     write("AgentUsageEventDelivery.swift", "import Foundation\n"
           + "extension AgentUsageEventDeliveryTests {\nfinal class Host: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/AgentUsage/AgentUsageService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in ["    private func report(", "    private func checkBudget("])
           + "}\n}\n")
 
     write("ScrollingTitleMotion.swift", "import Foundation\n"
           + "extension ScrollingTitleMotionTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/UI/Switcher/ScrollingTitle.swift",
+          + declaration("Sources/Aurel/UI/Switcher/ScrollingTitle.swift",
                         "    private var shouldScroll:").replace("private var", "var", 1)
           + "}\n}\n")
 
     write("AgentUsageArchiveSave.swift", "import Foundation\n"
           + "extension AgentUsageArchiveSaveTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift",
+          + declaration("Sources/Aurel/Services/AgentUsage/AgentUsageService.swift",
                         "    private var progressMark:").replace("private var", "var", 1)
-          + declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift",
+          + declaration("Sources/Aurel/Services/AgentUsage/AgentUsageService.swift",
                         "    private func saveProgress(").replace("private func", "func", 1)
           + "}\n}\n")
 
     write("AgentUsageArchiveSettle.swift", "import Foundation\n"
           + "extension AgentUsageArchiveSettleTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift",
+          + declaration("Sources/Aurel/Services/AgentUsage/AgentUsageService.swift",
                         "    private func settleArchive(").replace("private func", "func", 1)
           + "}\n}\n")
 
     write("AgentUsageRead.swift", "import Foundation\n"
           + "extension AgentUsageReadTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift",
+          + declaration("Sources/Aurel/Services/AgentUsage/AgentUsageService.swift",
                         "    private var progressMark:").replace("private var", "var", 1)
-          + "".join(declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/AgentUsage/AgentUsageService.swift", prefix)
                     .replace("private func", "func", 1)
                     .replace("func read(", "@discardableResult func read(", 1)
                     for prefix in ["    private func start(", "    private func read(", "    private func filesChanged(",
@@ -3666,7 +3666,7 @@ def main():
 
     write("AgentClaudeServerService.swift", "import Foundation\n"
           + "extension AgentClaudeServerTests {\nfinal class Host: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift", prefix)
+          + "".join(declaration("Sources/Aurel/Services/AgentUsage/AgentUsageService.swift", prefix)
                     .replace("private func", "func", 1)
                     for prefix in ["    private func readClaudePlan(", "    private func readClaudeApp(", "    private func checkLimits(",
                                    "    private func reportRenewals(", "    private func claudeLimitsDue(",
@@ -3675,11 +3675,11 @@ def main():
 
     write("AgentUsagePolling.swift", "import Foundation\n"
           + "extension AgentUsagePollingTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift",
+          + declaration("Sources/Aurel/Services/AgentUsage/AgentUsageService.swift",
                         "    private func syncPolling(").replace("private func", "func", 1)
           + "}\n}\n")
 
-    recorder = "Sources/Vorssaint/Services/Recorder/RecorderEditorController.swift"
+    recorder = "Sources/Aurel/Services/Recorder/RecorderEditorController.swift"
     write("RecorderExportControls.swift", "import Foundation\nimport CoreGraphics\nimport UniformTypeIdentifiers\n"
           + declaration(recorder, "struct RecorderEditorExportSelection")
           + declaration(recorder, "final class RecorderClipboardPublication:")
@@ -3711,7 +3711,7 @@ def main():
 
     # Same-file extensions exercise private routing and AppKit content without
     # widening production interfaces or presenting an application window.
-    service = "Sources/Vorssaint/Services/QuitProtection/QuitProtectionService.swift"
+    service = "Sources/Aurel/Services/QuitProtection/QuitProtectionService.swift"
     checks = "Tests/Fixtures/QuitProtectionRoutingChecks.swift"
     write("QuitProtectionRouting.swift", "import AppKit\nimport ApplicationServices\nimport Combine\n"
           + "extension QuitProtectionRoutingContract {\n"
@@ -3725,7 +3725,7 @@ def main():
     # The mouse-navigation tap answers the same refusal: its resync has to
     # replace a tap that ended before the deferred teardown ran, and the
     # refusal names the tap it released so a newer one is left alone.
-    mouse = "Sources/Vorssaint/Services/MouseNavigation/MouseNavigationService.swift"
+    mouse = "Sources/Aurel/Services/MouseNavigation/MouseNavigationService.swift"
     mouse_start = declaration(mouse, "    private func start()")
     mouse_stop = declaration(mouse, "    private func stop()")
     mouse_sync = declaration(mouse, "    func syncWithPreferences()")
@@ -3740,7 +3740,7 @@ def main():
           + "enum MouseNavigationTapTransitionContract {\n"
           + "enum AppFeature {\ncase mouseNavigation\nvar isAvailable: Bool { true }\n}\n"
           + "enum UserDefaults {\n"
-          + 'static let standard = Foundation.UserDefaults(suiteName: "vorss.tests.mouse-nav-transition")!\n}\n'
+          + 'static let standard = Foundation.UserDefaults(suiteName: "aurel.tests.mouse-nav-transition")!\n}\n'
           + "final class SessionActivity {\nstatic let shared = SessionActivity()\nlet isActive = true\n}\n"
           + "}\nextension MouseNavigationTapTransitionContract {\n"
           + "final class MouseNavigationService {\n"
@@ -3761,7 +3761,7 @@ def main():
           + mouse_refused.replace("private func tapWasRefused(", "func tapWasRefused(", 1)
           + "}\n}\n" + f'#sourceLocation(file: {json.dumps(checks)}, line: 1)\n'
           + (ROOT / checks).read_text() + "\n#sourceLocation()\n")
-    hud = "Sources/Vorssaint/UI/QuitProtection/QuitProtectionHUD.swift"
+    hud = "Sources/Aurel/UI/QuitProtection/QuitProtectionHUD.swift"
     checks = "Tests/Fixtures/QuitProtectionHUDChecks.swift"
     write("QuitProtectionHUDBodies.swift",
           f'#sourceLocation(file: {json.dumps(hud)}, line: 1)\n'
