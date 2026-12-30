@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/aurel-concepts/01-halo-wordmark-dark.svg">
-    <img src="docs/assets/aurel-concepts/01-halo-wordmark-light.svg" width="260" alt="Aurel logo">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/aurel-concepts/06-first-light-wordmark-dark.svg">
+    <img src="docs/assets/aurel-concepts/06-first-light-wordmark-light.svg" width="260" alt="Aurel logo">
   </picture>
 </p>
 
