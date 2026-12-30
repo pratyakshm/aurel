@@ -3083,11 +3083,28 @@ private struct PanelPageRoot: View {
     let onHeightChange: (CGFloat) -> Void
 
     var body: some View {
-        content
-            .fixedSize(horizontal: false, vertical: true)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeightChange($0) }
-            // Holds the content to the top in a frame that trails its height.
-            .frame(maxHeight: .infinity, alignment: .top)
+        PanelPageTop {
+            content
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeightChange($0) }
+        }
+    }
+}
+
+/// Holds a page to the top of its hosting view, whose height trails the
+/// content's by a pass. A root taller than its host would be centered in it,
+/// and that offset would then play back along the panel's spring. A flexible
+/// frame with no minimum does the same, but answers the zero height that
+/// `PanelPageHost.measure()` asks with zero instead of the natural height.
+private struct PanelPageTop: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let natural = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        guard let height = proposal.height, height > 0 else { return natural }
+        return CGSize(width: natural.width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: proposal.width, height: nil))
     }
 }
 
